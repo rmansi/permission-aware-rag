@@ -12,6 +12,7 @@ from functools import lru_cache
 from openai import APIConnectionError, APIError, InternalServerError, OpenAI, RateLimitError
 
 from api.search import search
+from api.spelling import fix_spelling
 from common import LEVELS, connect, load_model
 
 NOT_FOUND = "I couldn't find this in the pages you have access to."
@@ -129,7 +130,8 @@ def answer(conn, model, question: str, role: str, ask=ask_model) -> dict:
     # `ask` can be swapped, so the tests can save replies and reuse them.
     # The role filter runs in the database, so the AI model is never sent
     # text this role can't see, and so can't repeat it.
-    chunks = search(conn, model, question, role, limit=8)
+    searched_for = fix_spelling(conn, question, role)
+    chunks = search(conn, model, searched_for, role, limit=8)
     sources = "\n\n".join(
         f"[{i}] {c['title']} > {c['heading']}\n{c['text']}" for i, c in enumerate(chunks, 1)
     )
@@ -137,6 +139,7 @@ def answer(conn, model, question: str, role: str, ask=ask_model) -> dict:
     text, cited = keep_real_citations(reply or NOT_FOUND, len(chunks))
     return {
         "role": role,
+        "searched_for": searched_for if searched_for != question else None,
         "model": model_used,
         "answer": text,
         "sources": [

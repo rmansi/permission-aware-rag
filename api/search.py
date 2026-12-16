@@ -7,7 +7,9 @@ Two searches are combined:
 - keyword search finds exact terms, such as "WebEx" or "500 error"
 """
 import argparse
+from collections import Counter
 
+from api.spelling import fix_spelling
 from common import LEVELS, allowed_levels, connect, load_model, reading_as
 
 MODES = ["vector", "keyword", "hybrid"]
@@ -15,7 +17,10 @@ DEFAULT_MODE = "hybrid"
 
 COLUMNS = ["chunk_id", "path", "title", "heading", "url", "access_level", "text"]
 CANDIDATES = 50  # how many chunks each search puts forward when combining
-RRF_K = 60       # the usual constant: higher makes the very top ranks matter less
+# The usual value is 60, but that let pages ranked around 45th in both searches beat
+# a page ranked 1st in one. A low value keeps the best of each search near the top.
+RRF_K = 5
+MAX_PER_PAGE = 3  # so one long page can't crowd out all the others
 
 # In both queries the access filter is part of the query itself, so restricted
 # text never leaves the database. Postgres also checks it again (see reading_as). There is no vector index on purpose: checking
@@ -63,12 +68,22 @@ def combine(rankings: list[list[dict]]) -> list[dict]:
             key = chunk["chunk_id"]
             chunks[key] = chunk
             scores[key] = scores.get(key, 0) + 1 / (RRF_K + position)
-    return [chunks[key] for key in sorted(scores, key=scores.get, reverse=True)]
+
+    kept, per_page = [], Counter()
+    for key in sorted(scores, key=scores.get, reverse=True):
+        page = chunks[key]["path"]
+        if per_page[page] < MAX_PER_PAGE:
+            per_page[page] += 1
+            kept.append(chunks[key])
+    return kept
 
 
-def search(conn, model, question: str, role: str, limit: int = 5, mode: str = DEFAULT_MODE) -> list[dict]:
+def search(conn, model, question: str, role: str, limit: int = 5, mode: str = DEFAULT_MODE,
+           spelling: bool = True) -> list[dict]:
     if mode not in MODES:
         raise ValueError(f"Unknown mode '{mode}'. Choose from {MODES}.")
+    if spelling:
+        question = fix_spelling(conn, question, role)
     values = {"levels": allowed_levels(role), "question": question,
               "limit": CANDIDATES if mode == "hybrid" else limit}
 
@@ -83,7 +98,7 @@ def search(conn, model, question: str, role: str, limit: int = 5, mode: str = DE
             rankings.append(run(VECTOR_QUERY))
         if mode != "vector":
             rankings.append(run(KEYWORD_QUERY))
-    return combine(rankings)[:limit]
+    return (combine(rankings) if mode == "hybrid" else rankings[0])[:limit]
 
 
 def main() -> None:

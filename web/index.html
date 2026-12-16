@@ -97,6 +97,9 @@ form.addEventListener("submit", async (event) => {
     if (!response.ok) {
       throw new Error(typeof data.detail === "string" ? data.detail : "Please enter a question of 3 to 1,000 characters.");
     }
+    if (data.searched_for) {
+      body.before(add(card, "div", `Searched for: ${data.searched_for}`, "model"));
+    }
     body.textContent = data.answer;
     add(card, "div", `Answered by ${data.model}`, "model");
     if (data.sources.length) {

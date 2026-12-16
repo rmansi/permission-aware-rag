@@ -10,7 +10,7 @@ import time
 import psycopg
 
 import common
-from ingest.load import COLUMNS, prepare_database
+from ingest.load import COLUMNS, count_words, prepare_database
 
 COPIED = ", ".join([*COLUMNS, "embedding", "updated_at"])
 
@@ -43,8 +43,9 @@ def main() -> None:
         if counts(online) != wanted:
             online.rollback()
             raise SystemExit("The copy doesn't match the original, so it was undone.")
-        online.commit()
+        count_words(online)  # this also saves the copied chunks
         online.execute("ANALYZE chunks")
+        online.execute("ANALYZE words")
 
     print(f"Published in {(time.time() - started) / 60:.1f} minutes: {wanted}")
 

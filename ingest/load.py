@@ -43,21 +43,34 @@ ALTER TABLE chunks ADD COLUMN IF NOT EXISTS keywords tsvector GENERATED ALWAYS A
 
 # The second lock. rag_reader can only see rows at or below the level named in
 # app.role. If app.role isn't set, or isn't a real level, it sees nothing.
+LOCKED = ["chunks", "words"]  # every table that holds handbook text
 ORDER = "ARRAY[" + ", ".join(f"'{x}'" for x in LEVELS) + "]"
-LOCK = f"""
+LOCK_ROLE = """
 DO $$ BEGIN
     IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'rag_reader') THEN
         CREATE ROLE rag_reader NOLOGIN;
     END IF;
 END $$;
 GRANT rag_reader TO CURRENT_USER;
-GRANT SELECT ON chunks TO rag_reader;
-ALTER TABLE chunks ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS by_role ON chunks;
-CREATE POLICY by_role ON chunks FOR SELECT TO rag_reader USING (
+"""
+LOCK_TABLE = f"""
+GRANT SELECT ON {{table}} TO rag_reader;
+ALTER TABLE {{table}} ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS by_role ON {{table}};
+CREATE POLICY by_role ON {{table}} FOR SELECT TO rag_reader USING (
     array_position({ORDER}, access_level)
     <= (SELECT array_position({ORDER}, current_setting('app.role', true)))
 );
+"""
+
+# How many chunks each word appears in, for spelling correction.
+WORDS = """
+CREATE TABLE IF NOT EXISTS words (
+    word          text NOT NULL,
+    access_level  text NOT NULL,
+    chunks        integer NOT NULL,
+    PRIMARY KEY (word, access_level)
+)
 """
 
 COLUMNS = ["chunk_id", "path", "url", "title", "heading", "access_level",
@@ -69,7 +82,25 @@ def prepare_database(conn) -> None:
     conn.execute(SCHEMA)
     conn.execute(KEYWORDS)
     conn.execute("CREATE INDEX IF NOT EXISTS chunks_keywords ON chunks USING gin (keywords)")
-    conn.execute(LOCK)
+    conn.execute("CREATE EXTENSION IF NOT EXISTS fuzzystrmatch")
+    conn.execute(WORDS)
+    conn.execute(LOCK_ROLE)
+    for table in LOCKED:
+        conn.execute(LOCK_TABLE.format(table=table))
+    conn.commit()
+
+
+def count_words(conn) -> None:
+    """Fill the words table again from the stored chunks."""
+    conn.execute("DELETE FROM words")
+    for level in LEVELS:
+        conn.execute(f"""
+            INSERT INTO words
+            SELECT word, '{level}', ndoc FROM ts_stat($$
+                SELECT to_tsvector('simple', title || ' ' || heading || ' ' || text)
+                FROM chunks WHERE access_level = '{level}'
+            $$) WHERE word ~ '^[a-z]{{4,}}$'
+        """)
     conn.commit()
 
 
@@ -170,6 +201,7 @@ def main() -> None:
                 print(f"\r{i + len(batch)}/{len(todo)} chunks, about {left:.0f} min left   ", end="", flush=True)
             print()
 
+        count_words(conn)
         print("Chunks in the database:")
         counts = dict(conn.execute("SELECT access_level, count(*) FROM chunks GROUP BY 1").fetchall())
         for level in LEVELS:

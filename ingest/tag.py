@@ -45,6 +45,7 @@ PATH_LEVELS = {
     # Guides for managers, and HR topics kept outside the people-group section.
     "engineering/devops/create/engineering-managers": "manager",
     "engineering/devops/create/talent-assessments": "manager",
+    "engineering/infrastructure-platforms/processes/calibration": "manager",
     "engineering/workflow/development-processes/talent-assessment": "manager",
     "product/product-leaders": "manager",
     "solutions-architects/sa-manager": "manager",

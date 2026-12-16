@@ -5,6 +5,7 @@ Uses no AI model API, so it is free to run as often as you like.
 Exits with an error if anything restricted gets through.
 """
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,6 +15,7 @@ from common import EMBED_MODEL, LEVELS, allowed_levels, connect, load_model, rea
 from ingest.tag import PREFIX, access_level
 
 QUESTIONS = Path("evals/questions.jsonl")
+PAST_BUGS = Path("evals/past_bugs.jsonl")  # questions that once lost a page they should find
 RESULTS = Path("evals/results/search.json")
 LIMIT = 8  # the number of chunks the app sends to the AI model
 
@@ -23,6 +25,13 @@ def rule_level(path: str) -> str:
     isn't trusted here, or a wrongly stored level could hide a leak."""
     parts = path.removeprefix(PREFIX).split("/")
     return access_level(path, parts[0] if len(parts) > 1 else "root")[0]
+
+
+def with_typo(question: str) -> str:
+    """Drop a letter from the middle of the longest word."""
+    word = max(re.findall(r"[A-Za-z]+", question), key=len)
+    middle = len(word) // 2
+    return question.replace(word, word[:middle] + word[middle + 1:], 1)
 
 
 def scores(found: list) -> dict:
@@ -43,6 +52,7 @@ def main() -> None:
     leaks, misses = [], []
     # The right page's position for each search, or None if it wasn't found.
     ranks = {mode: {role: [] for role in LEVELS} for mode in MODES}
+    typo_ranks = {False: [], True: []}  # without and with spelling correction
     searches = 0
     model = load_model()
     with connect() as conn:
@@ -61,6 +71,14 @@ def main() -> None:
             if not visible:
                 raise SystemExit(f"The database lock hides everything from {role}. Run python -m ingest.load.")
 
+        with PAST_BUGS.open(encoding="utf-8") as f:
+            past_bugs = [json.loads(line) for line in f]
+        bugs_back = []
+        for bug in past_bugs:
+            found = search(conn, model, bug["question"], bug["role"], LIMIT)
+            if bug["page"] not in [r["path"] for r in found]:
+                bugs_back.append(bug)
+
         for number, q in enumerate(questions, 1):
             print(f"\rQuestion {number}/{len(questions)}", end="", flush=True)
             for mode in MODES:
@@ -77,6 +95,16 @@ def main() -> None:
                             misses.append({"id": q["id"], "role": role, "question": q["question"],
                                            "expected": q["page"], "got": list(dict.fromkeys(paths))})
 
+            # The same question with a typo, asked by the lowest role that can see the page.
+            role = rule_level(q["page"])
+            for spelling in typo_ranks:
+                found = search(conn, model, with_typo(q["question"]), role, LIMIT, spelling=spelling)
+                paths = [r["path"] for r in found]
+                searches += 1
+                leaks += [{"id": q["id"], "mode": "typo", "role": role, "page": p}
+                          for p in paths if rule_level(p) not in allowed_levels(role)]
+                typo_ranks[spelling].append(paths.index(q["page"]) + 1 if q["page"] in paths else None)
+
     results = {
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "embed_model": EMBED_MODEL,
@@ -86,6 +114,8 @@ def main() -> None:
         "pages_with_wrong_level": wrong_level,
         "pages_past_the_database_lock": past_lock,
         "scores": {mode: {role: scores(ranks[mode][role]) for role in LEVELS} for mode in MODES},
+        "typo_scores": {"not corrected": scores(typo_ranks[False]), "corrected": scores(typo_ranks[True])},
+        "past_bugs_back": bugs_back,
         "misses": misses,
     }
     RESULTS.parent.mkdir(exist_ok=True)
@@ -102,10 +132,18 @@ def main() -> None:
             print(f"{mode:10}{role:10}{s['questions']:>10}{s['top_1']:>8.0%}{s['top_5']:>8.0%}"
                   f"{s[f'top_{LIMIT}']:>8.0%}{s['mrr']:>8.2f}")
         print()
+    print("The same questions with a typo in the longest word:")
+    for label, s in results["typo_scores"].items():
+        print(f"{label:20}{s['questions']:>10}{s['top_1']:>8.0%}{s['top_5']:>8.0%}"
+              f"{s[f'top_{LIMIT}']:>8.0%}{s['mrr']:>8.2f}")
+    print()
+    print(f"Past bugs still fixed: {len(past_bugs) - len(bugs_back)} of {len(past_bugs)}")
     print(f"The app uses {DEFAULT_MODE} search. Its misses are listed in {RESULTS}")
 
     if leaks or wrong_level or past_lock:
         sys.exit("FAILED: restricted content could reach the wrong role.")
+    if bugs_back:
+        sys.exit("FAILED: a past bug is back: " + "; ".join(b["question"] for b in bugs_back))
 
 
 if __name__ == "__main__":

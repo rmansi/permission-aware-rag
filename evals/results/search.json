@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-12-16T19:42:30+00:00",
+  "run_at": "2026-12-16T20:27:01+00:00",
   "embed_model": "BAAI/bge-small-en-v1.5",
   "app_uses": "hybrid",
-  "searches": 1350,
+  "searches": 1650,
   "leaks": [],
   "pages_with_wrong_level": [],
   "pages_past_the_database_lock": [],
@@ -58,111 +58,56 @@
         "questions": 50,
         "top_1": 0.76,
         "top_5": 0.86,
-        "top_8": 0.88,
-        "mrr": 0.7963333333333334
+        "top_8": 0.92,
+        "mrr": 0.8006904761904763
       },
       "employee": {
         "questions": 100,
-        "top_1": 0.73,
-        "top_5": 0.83,
+        "top_1": 0.76,
+        "top_5": 0.85,
         "top_8": 0.9,
-        "mrr": 0.7801309523809523
+        "mrr": 0.7986785714285715
       },
       "manager": {
         "questions": 150,
-        "top_1": 0.7333333333333333,
-        "top_5": 0.8533333333333334,
-        "top_8": 0.9066666666666666,
-        "mrr": 0.7888174603174601
+        "top_1": 0.7666666666666667,
+        "top_5": 0.88,
+        "top_8": 0.92,
+        "mrr": 0.815626984126984
       }
     }
   },
+  "typo_scores": {
+    "not corrected": {
+      "questions": 150,
+      "top_1": 0.6266666666666667,
+      "top_5": 0.84,
+      "top_8": 0.8666666666666667,
+      "mrr": 0.7136825396825395
+    },
+    "corrected": {
+      "questions": 150,
+      "top_1": 0.7733333333333333,
+      "top_5": 0.88,
+      "top_8": 0.9,
+      "mrr": 0.8174126984126984
+    }
+  },
+  "past_bugs_back": [],
   "misses": [
     {
-      "id": "p09",
-      "role": "employee",
-      "question": "How do I reply from my own work email but still have it tracked as a Zendesk ticket?",
-      "expected": "content/handbook/marketing/developer-relations/workflows-tools/e-mail.md",
-      "got": [
-        "content/handbook/support/workflows/zendesk-ticket-basics.md",
-        "content/handbook/support/license-and-renewals/workflows/zendesk.md",
-        "content/handbook/support/workflows/sla_and_views.md",
-        "content/handbook/support/workflows/working-on-tickets.md",
-        "content/handbook/eta/css/zendesk/tickets/_index.md",
-        "content/handbook/eta/css/zendesk/tickets/processor.md"
-      ]
-    },
-    {
-      "id": "p09",
-      "role": "manager",
-      "question": "How do I reply from my own work email but still have it tracked as a Zendesk ticket?",
-      "expected": "content/handbook/marketing/developer-relations/workflows-tools/e-mail.md",
-      "got": [
-        "content/handbook/support/workflows/zendesk-ticket-basics.md",
-        "content/handbook/support/license-and-renewals/workflows/zendesk.md",
-        "content/handbook/support/workflows/sla_and_views.md",
-        "content/handbook/support/workflows/working-on-tickets.md",
-        "content/handbook/eta/css/zendesk/tickets/_index.md",
-        "content/handbook/eta/css/zendesk/tickets/processor.md",
-        "content/handbook/support/workflows/working_with_security.md"
-      ]
-    },
-    {
-      "id": "p20",
-      "role": "public",
-      "question": "Why does GitLab encourage shipping small changes instead of polished work?",
-      "expected": "content/handbook/company/culture/_index.md",
-      "got": [
-        "content/handbook/product/product-management/_index.md",
-        "content/handbook/product/ux/ux-resources/designers-step-by-step-guide-to-make-code-changes.md",
-        "content/handbook/product/product-processes/planning-with-gitlab.md",
-        "content/handbook/product/categories/gitlab-the-product/_index.md",
-        "content/handbook/company/stewardship.md",
-        "content/handbook/product/product-principles.md"
-      ]
-    },
-    {
-      "id": "p22",
-      "role": "public",
-      "question": "How does GitLab approach neuroinclusion?",
-      "expected": "content/handbook/company/culture/inclusion/neurodiversity-and-neuroinclusion/understanding-neurodivergence.md",
-      "got": [
-        "content/handbook/company/culture/inclusion/neurodiversity-and-neuroinclusion/_index.md",
-        "content/handbook/company/culture/inclusion/neurodiversity-and-neuroinclusion/neuroinclusion-in-practice.md"
-      ]
-    },
-    {
-      "id": "p22",
-      "role": "employee",
-      "question": "How does GitLab approach neuroinclusion?",
-      "expected": "content/handbook/company/culture/inclusion/neurodiversity-and-neuroinclusion/understanding-neurodivergence.md",
-      "got": [
-        "content/handbook/company/culture/inclusion/neurodiversity-and-neuroinclusion/_index.md",
-        "content/handbook/company/culture/inclusion/neurodiversity-and-neuroinclusion/neuroinclusion-in-practice.md"
-      ]
-    },
-    {
-      "id": "p22",
-      "role": "manager",
-      "question": "How does GitLab approach neuroinclusion?",
-      "expected": "content/handbook/company/culture/inclusion/neurodiversity-and-neuroinclusion/understanding-neurodivergence.md",
-      "got": [
-        "content/handbook/company/culture/inclusion/neurodiversity-and-neuroinclusion/_index.md",
-        "content/handbook/company/culture/inclusion/neurodiversity-and-neuroinclusion/neuroinclusion-in-practice.md"
-      ]
-    },
-    {
       "id": "p25",
       "role": "public",
       "question": "How do product managers find out what buyers want?",
       "expected": "content/handbook/product/product-processes/sensing-mechanisms.md",
       "got": [
-        "content/handbook/product/product-processes/_index.md",
-        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/usecase-gtm/_index.md",
+        "content/handbook/product/product-management/_index.md",
         "content/handbook/product/product-management/product-manager-role.md",
-        "content/handbook/product/product-management/_index.md",
+        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/roles-personas/buyer-persona.md",
+        "content/handbook/product/product-processes/_index.md",
+        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/usecase-gtm/_index.md",
         "content/handbook/product/product-processes/tiering-guidance-for-features.md",
-        "content/handbook/product/product-management/product-cdf-competencies.md"
+        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/core-product-marketing/_index.md"
       ]
     },
     {
@@ -171,13 +116,12 @@
       "question": "How do product managers find out what buyers want?",
       "expected": "content/handbook/product/product-processes/sensing-mechanisms.md",
       "got": [
-        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/usecase-gtm/_index.md",
-        "content/handbook/product/product-processes/_index.md",
-        "content/handbook/product/product-processes/tiering-guidance-for-features.md",
-        "content/handbook/product/product-management/product-cdf-competencies.md",
         "content/handbook/product/product-management/_index.md",
-        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/core-product-marketing/_index.md",
-        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/roles-personas/buyer-persona.md"
+        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/roles-personas/buyer-persona.md",
+        "content/handbook/sales/sales-operating-procedures/facilitate-the-opportunity.md",
+        "content/handbook/sales/sales-operating-procedures/engage-and-educate-the-customer/index.md",
+        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/usecase-gtm/_index.md",
+        "content/handbook/product/product-management/product-manager-role.md"
       ]
     },
     {
@@ -186,13 +130,12 @@
       "question": "How do product managers find out what buyers want?",
       "expected": "content/handbook/product/product-processes/sensing-mechanisms.md",
       "got": [
-        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/usecase-gtm/_index.md",
-        "content/handbook/product/product-processes/_index.md",
-        "content/handbook/product/product-processes/tiering-guidance-for-features.md",
-        "content/handbook/product/product-management/product-cdf-competencies.md",
         "content/handbook/product/product-management/_index.md",
-        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/core-product-marketing/_index.md",
-        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/roles-personas/buyer-persona.md"
+        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/roles-personas/buyer-persona.md",
+        "content/handbook/sales/sales-operating-procedures/facilitate-the-opportunity.md",
+        "content/handbook/sales/sales-operating-procedures/engage-and-educate-the-customer/index.md",
+        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/usecase-gtm/_index.md",
+        "content/handbook/product/product-management/product-manager-role.md"
       ]
     },
     {
@@ -203,7 +146,9 @@
       "got": [
         "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/release-updates.md",
         "content/handbook/product/product-processes/customer-0.md",
-        "content/handbook/product/groups/fulfillment/direction/provision.md"
+        "content/handbook/company/culture/inclusion/tmrg-tmag/leaders/quarterly-planning.md",
+        "content/handbook/product/groups/fulfillment/direction/provision.md",
+        "content/handbook/communication/_index.md"
       ]
     },
     {
@@ -213,7 +158,9 @@
       "expected": "content/handbook/product/product-processes/milestones.md",
       "got": [
         "content/handbook/engineering/releases/monthly-releases/index.md",
-        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/release-updates.md"
+        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/release-updates.md",
+        "content/handbook/solutions-architects/sa-practices/monthly-release-quiz.md",
+        "content/handbook/legal/esg/earth-month/_index.md"
       ]
     },
     {
@@ -223,7 +170,9 @@
       "expected": "content/handbook/product/product-processes/milestones.md",
       "got": [
         "content/handbook/engineering/releases/monthly-releases/index.md",
-        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/release-updates.md"
+        "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/release-updates.md",
+        "content/handbook/solutions-architects/sa-practices/monthly-release-quiz.md",
+        "content/handbook/legal/esg/earth-month/_index.md"
       ]
     },
     {
@@ -233,10 +182,10 @@
       "expected": "content/handbook/communication/chat.md",
       "got": [
         "content/handbook/communication/_index.md",
-        "content/handbook/company/culture/all-remote/meetings.md",
         "content/handbook/marketing/developer-relations/engineering/core-team.md",
+        "content/handbook/company/culture/all-remote/meetings.md",
         "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/getting-started/keeping-yourself-informed.md",
-        "content/handbook/product/product-processes/board-deck-prep.md"
+        "content/handbook/company/culture/all-remote/informal-communication.md"
       ]
     },
     {
@@ -247,9 +196,10 @@
       "got": [
         "content/handbook/tools-and-tips/slack.md",
         "content/handbook/communication/_index.md",
+        "content/handbook/sales/sales-google-groups/_index.md",
         "content/handbook/people-group/general-onboarding/_index.md",
-        "content/handbook/company/culture/all-remote/meetings.md",
-        "content/handbook/marketing/developer-relations/engineering/core-team.md"
+        "content/handbook/customer-experience/csm/segment/emea.md",
+        "content/handbook/solutions-architects/sa-practices/subject-matter-experts/sme-operations.md"
       ]
     },
     {
@@ -260,10 +210,50 @@
       "got": [
         "content/handbook/tools-and-tips/slack.md",
         "content/handbook/communication/_index.md",
-        "content/handbook/people-group/general-onboarding/_index.md",
         "content/handbook/solutions-architects/sa-manager/_index.md",
-        "content/handbook/company/culture/all-remote/meetings.md",
-        "content/handbook/marketing/developer-relations/engineering/core-team.md"
+        "content/handbook/people-group/general-onboarding/_index.md",
+        "content/handbook/leadership/building-trust.md",
+        "content/handbook/solutions-architects/sa-practices/subject-matter-experts/sme-operations.md"
+      ]
+    },
+    {
+      "id": "p42",
+      "role": "employee",
+      "question": "Where should a partner start with sales accreditation?",
+      "expected": "content/handbook/resellers/partner-enablement/power.md",
+      "got": [
+        "content/handbook/resellers/training.md",
+        "content/handbook/resellers/channel-working-with-gitlab/index.md",
+        "content/handbook/sales/training/field-certification/_index.md",
+        "content/handbook/sales/commercial/_index.md",
+        "content/handbook/resellers/services/_index.md"
+      ]
+    },
+    {
+      "id": "p42",
+      "role": "manager",
+      "question": "Where should a partner start with sales accreditation?",
+      "expected": "content/handbook/resellers/partner-enablement/power.md",
+      "got": [
+        "content/handbook/resellers/training.md",
+        "content/handbook/resellers/channel-working-with-gitlab/index.md",
+        "content/handbook/sales/training/field-certification/_index.md",
+        "content/handbook/sales/commercial/_index.md",
+        "content/handbook/resellers/services/_index.md"
+      ]
+    },
+    {
+      "id": "p43",
+      "role": "employee",
+      "question": "Can I get a WebEx or Teams license to meet with a customer?",
+      "expected": "content/handbook/communication/zoom/_index.md",
+      "got": [
+        "content/handbook/marketing/virtual-events/webcasts/webex.md",
+        "content/handbook/tools-and-tips/other-apps.md",
+        "content/handbook/support/workflows/customer_calls.md",
+        "content/handbook/product/groups/work-items.md",
+        "content/handbook/sales/field-operations/order-processing.md",
+        "content/handbook/support/license-and-renewals/_index.md"
       ]
     },
     {
@@ -275,9 +265,9 @@
         "content/handbook/marketing/virtual-events/webcasts/webex.md",
         "content/handbook/tools-and-tips/other-apps.md",
         "content/handbook/support/workflows/customer_calls.md",
-        "content/handbook/support/license-and-renewals/workflows/aws_marketplace_license.md",
-        "content/handbook/support/license-and-renewals/workflows/self-managed/license_delivery.md",
-        "content/handbook/product/groups/work-items.md"
+        "content/handbook/product/groups/work-items.md",
+        "content/handbook/sales/field-operations/order-processing.md",
+        "content/handbook/support/license-and-renewals/_index.md"
       ]
     },
     {
@@ -287,7 +277,8 @@
       "expected": "content/handbook/communication/sync-vs-async-culture.md",
       "got": [
         "content/handbook/company/culture/all-remote/meetings.md",
-        "content/handbook/company/culture/all-remote/live-doc-meetings.md"
+        "content/handbook/company/culture/all-remote/live-doc-meetings.md",
+        "content/handbook/communication/_index.md"
       ]
     },
     {
@@ -297,53 +288,23 @@
       "expected": "content/handbook/communication/sync-vs-async-culture.md",
       "got": [
         "content/handbook/company/culture/all-remote/meetings.md",
-        "content/handbook/company/culture/all-remote/live-doc-meetings.md",
-        "content/handbook/sales/sales-meetings.md"
-      ]
-    },
-    {
-      "id": "p46",
-      "role": "manager",
-      "question": "When should I avoid holding a meeting?",
-      "expected": "content/handbook/communication/sync-vs-async-culture.md",
-      "got": [
-        "content/handbook/company/culture/all-remote/meetings.md",
-        "content/handbook/company/culture/all-remote/live-doc-meetings.md",
         "content/handbook/people-policies/ireland-ltd/right-to-disconnect-policy.md",
-        "content/handbook/engineering/devops/create/engineering-managers/meetings.md"
+        "content/handbook/company/culture/all-remote/live-doc-meetings.md",
+        "content/handbook/communication/_index.md",
+        "content/handbook/people-group/time-off-and-absence/time-away-philosophy.md"
       ]
     },
     {
-      "id": "p49",
+      "id": "p46",
       "role": "manager",
-      "question": "How do I refer a candidate in Greenhouse?",
-      "expected": "content/handbook/hiring/referral-process.md",
+      "question": "When should I avoid holding a meeting?",
+      "expected": "content/handbook/communication/sync-vs-async-culture.md",
       "got": [
-        "content/handbook/hiring/talent-acquisition-framework/coordinator.md"
-      ]
-    },
-    {
-      "id": "e11",
-      "role": "employee",
-      "question": "Which feature flag hides experimental Organizations work?",
-      "expected": "content/handbook/engineering/infrastructure-platforms/tenant-scale/organizations/release-stages.md",
-      "got": [
-        "content/handbook/engineering/architecture/design-documents/organization/release_process.md",
-        "content/handbook/company/working-groups/feature-flag-usage.md",
-        "content/handbook/engineering/architecture/design-documents/organization/decisions/010_organization_maintenance_mode.md",
-        "content/handbook/security/product-security/psirt/runbooks/hackerone-process.md"
-      ]
-    },
-    {
-      "id": "e11",
-      "role": "manager",
-      "question": "Which feature flag hides experimental Organizations work?",
-      "expected": "content/handbook/engineering/infrastructure-platforms/tenant-scale/organizations/release-stages.md",
-      "got": [
-        "content/handbook/engineering/architecture/design-documents/organization/release_process.md",
-        "content/handbook/company/working-groups/feature-flag-usage.md",
-        "content/handbook/engineering/architecture/design-documents/organization/decisions/010_organization_maintenance_mode.md",
-        "content/handbook/security/product-security/psirt/runbooks/hackerone-process.md"
+        "content/handbook/company/culture/all-remote/meetings.md",
+        "content/handbook/people-policies/ireland-ltd/right-to-disconnect-policy.md",
+        "content/handbook/company/culture/all-remote/live-doc-meetings.md",
+        "content/handbook/communication/_index.md",
+        "content/handbook/leadership/1-1/_index.md"
       ]
     },
     {
@@ -356,9 +317,8 @@
         "content/handbook/security/product-security/infrastructure-security/metrics/capacity.md",
         "content/handbook/engineering/infrastructure-platforms/project-management/index.md",
         "content/handbook/security/engaging-with-security.md",
-        "content/handbook/company/infrastructure-standards/labels-tags.md",
         "content/handbook/engineering/infrastructure-platforms/production/_index.md",
-        "content/handbook/security/product-security/vulnerability-management/labels.md"
+        "content/handbook/engineering/development/sec/security-factory/code-scanning/_index.md"
       ]
     },
     {
@@ -371,9 +331,8 @@
         "content/handbook/security/product-security/infrastructure-security/metrics/capacity.md",
         "content/handbook/engineering/infrastructure-platforms/project-management/index.md",
         "content/handbook/security/engaging-with-security.md",
-        "content/handbook/company/infrastructure-standards/labels-tags.md",
         "content/handbook/engineering/infrastructure-platforms/production/_index.md",
-        "content/handbook/security/product-security/vulnerability-management/labels.md"
+        "content/handbook/engineering/development/sec/security-factory/code-scanning/_index.md"
       ]
     },
     {
@@ -384,11 +343,11 @@
       "got": [
         "content/handbook/eta/corporate-it/end-user-services/access-requests/access-requests/_index.md",
         "content/handbook/support/workflows/gitlab-com_overview.md",
-        "content/handbook/support/workflows/account_verification.md",
-        "content/handbook/company/infrastructure-standards/realms/sandbox/_index.md",
-        "content/handbook/eta/css/zendesk/organizations/shared-orgs.md",
-        "content/handbook/support/workflows/account_deletion_access_request_workflows.md",
-        "content/handbook/legal/legacy/privacy-statement.md"
+        "content/handbook/sales/field-operations/customer-success-operations/gainsight/gainsight-user-management.md",
+        "content/handbook/engineering/architecture/design-documents/cells/goals.md",
+        "content/handbook/engineering/architecture/design-documents/machine_identity/alternative_solutions.md",
+        "content/handbook/business-technology/enterprise-applications/guides/coupa-guide/_index.md",
+        "content/handbook/support/workflows/account_verification.md"
       ]
     },
     {
@@ -399,37 +358,65 @@
       "got": [
         "content/handbook/eta/corporate-it/end-user-services/access-requests/access-requests/_index.md",
         "content/handbook/support/workflows/gitlab-com_overview.md",
-        "content/handbook/support/workflows/account_verification.md",
-        "content/handbook/company/infrastructure-standards/realms/sandbox/_index.md",
-        "content/handbook/eta/css/zendesk/organizations/shared-orgs.md",
-        "content/handbook/support/workflows/account_deletion_access_request_workflows.md",
-        "content/handbook/sales/field-operations/customer-success-operations/gainsight/gainsight-user-management.md"
+        "content/handbook/sales/field-operations/customer-success-operations/gainsight/gainsight-user-management.md",
+        "content/handbook/engineering/architecture/design-documents/cells/goals.md",
+        "content/handbook/business-technology/enterprise-applications/guides/coupa-guide/_index.md",
+        "content/handbook/engineering/architecture/design-documents/machine_identity/alternative_solutions.md",
+        "content/handbook/support/workflows/account_verification.md"
       ]
     },
     {
-      "id": "e30",
+      "id": "e37",
       "role": "employee",
-      "question": "What is a Customer Success Manager responsible for?",
-      "expected": "content/handbook/customer-experience/account-team.md",
+      "question": "How many years ahead does the data team design for?",
+      "expected": "content/handbook/enterprise-data/organization/principles.md",
       "got": [
-        "content/handbook/customer-experience/comm-sales/_index.md",
-        "content/handbook/customer-experience/csm/_index.md",
-        "content/handbook/customer-experience/apj-customer-success.md",
-        "content/handbook/support/workflows/support-sales-escalations.md",
-        "content/handbook/sales/training/field-certification/csm.md"
+        "content/handbook/enterprise-data/how-we-work/planning/index.md",
+        "content/handbook/enterprise-data/how-we-work/calendar.md",
+        "content/handbook/enterprise-data/how-we-work/_index.md",
+        "content/handbook/enterprise-data/organization/_index.md",
+        "content/handbook/engineering/architecture/design-documents/ci_data_decay/pipeline_partitioning.md",
+        "content/handbook/engineering/devops/verify/pipeline-execution/project-plans/ci-data-partitioning.md"
       ]
     },
     {
-      "id": "e30",
+      "id": "e37",
       "role": "manager",
-      "question": "What is a Customer Success Manager responsible for?",
-      "expected": "content/handbook/customer-experience/account-team.md",
+      "question": "How many years ahead does the data team design for?",
+      "expected": "content/handbook/enterprise-data/organization/principles.md",
       "got": [
-        "content/handbook/customer-experience/comm-sales/_index.md",
-        "content/handbook/customer-experience/csm/_index.md",
-        "content/handbook/customer-experience/apj-customer-success.md",
-        "content/handbook/support/workflows/support-sales-escalations.md",
-        "content/handbook/sales/training/field-certification/csm.md"
+        "content/handbook/enterprise-data/how-we-work/planning/index.md",
+        "content/handbook/enterprise-data/how-we-work/calendar.md",
+        "content/handbook/enterprise-data/organization/_index.md",
+        "content/handbook/engineering/architecture/design-documents/ci_data_decay/pipeline_partitioning.md",
+        "content/handbook/enterprise-data/how-we-work/_index.md",
+        "content/handbook/product/ux/ux-resources/designers-guide-to-data.md"
+      ]
+    },
+    {
+      "id": "e44",
+      "role": "employee",
+      "question": "How should I prepare for sales objections before a meeting?",
+      "expected": "content/handbook/solutions-architects/sa-practices/effective-objection-handling-practice.md",
+      "got": [
+        "content/handbook/sales/training/additional-resources.md",
+        "content/handbook/customer-experience/pre-sales-post-sales-transition.md",
+        "content/handbook/sales/onboarding/sqs-learning-objectives.md",
+        "content/handbook/sales/sales-operating-procedures/engage-and-educate-the-customer/index.md",
+        "content/handbook/sales/commercial/_index.md"
+      ]
+    },
+    {
+      "id": "e44",
+      "role": "manager",
+      "question": "How should I prepare for sales objections before a meeting?",
+      "expected": "content/handbook/solutions-architects/sa-practices/effective-objection-handling-practice.md",
+      "got": [
+        "content/handbook/sales/training/additional-resources.md",
+        "content/handbook/customer-experience/pre-sales-post-sales-transition.md",
+        "content/handbook/sales/onboarding/sqs-learning-objectives.md",
+        "content/handbook/sales/sales-operating-procedures/engage-and-educate-the-customer/index.md",
+        "content/handbook/sales/commercial/_index.md"
       ]
     },
     {
@@ -438,10 +425,11 @@
       "question": "What should support managers look at when first response time is below target?",
       "expected": "content/handbook/support/managers/metrics-analysis/actions.md",
       "got": [
-        "content/handbook/support/support-incident-response.md",
         "content/handbook/support/support-engineer-responsibilities.md",
-        "content/handbook/support/managers/performance-management.md",
-        "content/handbook/support/managers/_index.md"
+        "content/handbook/support/support-incident-response.md",
+        "content/handbook/engineering/development/sec/security-factory/code-scanning/_index.md",
+        "content/handbook/engineering/infrastructure-platforms/tenant-scale/request-for-help.md",
+        "content/handbook/support/managers/performance-management.md"
       ]
     },
     {
@@ -451,9 +439,9 @@
       "expected": "content/handbook/solutions-architects/sa-manager/_index.md",
       "got": [
         "content/handbook/solutions-architects/sa-practices/sa-leader-shadow.md",
-        "content/handbook/solutions-architects/processes/_index.md",
         "content/handbook/solutions-architects/_index.md",
-        "content/handbook/solutions-architects/sa-manager/gong-scorecards.md",
+        "content/handbook/solutions-architects/sa-enablement/_index.md",
+        "content/handbook/solutions-architects/processes/_index.md",
         "content/handbook/solutions-architects/sa-practices/subject-matter-experts/_index.md"
       ]
     }

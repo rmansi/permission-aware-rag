@@ -21,6 +21,7 @@ flowchart LR
 - **Mistakes stop the pipeline.** A section without an access level, or a rule that matches no pages, raises an error instead of quietly exposing pages.
 - **Access changes apply first.** Re-running the load step removes deleted chunks and updates access levels before the slow embedding work. Only new or changed chunks are embedded again.
 - **Two searches combined.** Vector search matches meaning and keyword search matches exact terms like "WebEx". Their rankings are merged with Reciprocal Rank Fusion, and each one filters by role.
+- **Typos are fixed first.** A rare word that closely matches a much more common handbook word is corrected before searching, and the page shows what was searched for.
 - **Exact search.** Every allowed chunk is compared, with no approximate index. At 44,000 chunks this is quick enough, and it avoids the missed results an index can cause when combined with a filter.
 - **Checked citations.** Citations to sources that don't exist are removed from the answer.
 
@@ -30,19 +31,21 @@ flowchart LR
 
 150 questions written from handbook pages, 50 per access level, each asked as all three roles.
 
-**Restricted results returned: 0 in 1,350 searches.** The test works out each page's level from the tagging rules instead of trusting the database. It also tries to read everything as each role with no filter, to test the database lock alone. I checked it by breaking things on purpose: with the search filters removed, the database lock still blocked every restricted page. With both locks off, restricted pages came through and the test failed.
+**Restricted results returned: 0 in 1,650 searches.** The test works out each page's level from the tagging rules instead of trusting the database. It also tries to read everything as each role with no filter, to test the database lock alone. I checked it by breaking things on purpose: with the search filters removed, the database lock still blocked every restricted page. With both locks off, restricted pages came through and the test failed.
 
 How often the page that answers the question was in the 8 chunks sent to the AI model:
 
 | Role | Vector only | Keyword only | Hybrid (used) |
 |---|---|---|---|
-| Public | 88% | 82% | 88% |
+| Public | 88% | 82% | 92% |
 | Employee | 84% | 82% | 90% |
-| Manager | 87% | 82% | 91% |
+| Manager | 87% | 82% | 92% |
 
-Hybrid search finds the right page more often, but it isn't better at everything: for managers, the right page came first 73% of the time, down from 76% with vector search alone. I chose hybrid because the AI model reads all 8 chunks, so being in the list matters more than being first.
+The right page also came first a little more often than with vector search alone: 77% against 76% for managers.
 
-The keyword settings were tuned on these same questions, so the hybrid and keyword scores may be slightly high. Only one page counts as correct per question, even when others also answer it.
+With a typo added to the longest word of each question, spelling correction raised the top-8 score from 87% to 90%, and how often the right page came first from 63% to 77%.
+
+The keyword settings and the way the two searches are combined were tuned on these same questions, so the hybrid and keyword scores may be slightly high. Only one page counts as correct per question, even when others also answer it.
 
 Run it with `python -m evals.run_search`. It needs no API key.
 
@@ -107,6 +110,8 @@ The public site allows 10 questions an hour per visitor and 100 a day in total, 
 
 - **Sensitive topics outside the HR section.** I first set access levels by section. Asking about talent assessment as an employee showed that engineering and product teams keep their own guides on it, and one was even tagged public. I added rules for those pages and for manager guides, which moved 31 pages to manager-only. Filtering only protects pages that are labeled correctly.
 - **The AI model was sometimes overloaded.** The main model returned 503 errors at busy times, and adding a backup from the same company wasn't enough because both were sometimes busy together. The app now falls back to a model from a second company, then waits and tries again, up to three rounds. A wrong main key still fails right away.
+
+- **Hybrid search hid good pages.** My tests improved, but a simple question that used to work stopped working for employees. The best page was 1st by meaning and 72nd by keywords, and the usual way of merging rankings (RRF with k = 60) favoured pages that were average in both. I lowered k to 5, so a top rank counts for more, and limited each page to 3 of the 8 slots. The questions that failed are now tests of their own.
 
 ## Limits
 
