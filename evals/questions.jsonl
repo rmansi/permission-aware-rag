@@ -1,0 +1,150 @@
+{"id": "p01", "question": "How can I keep my energy up when giving a long deep dive talk?", "page": "content/handbook/communication/deep-dives.md"}
+{"id": "p02", "question": "What should the group that keeps the handbook's main branch green do when someone reports a problem?", "page": "content/handbook/about/escalation.md"}
+{"id": "p03", "question": "Who can nominate a new Core Team member, and how?", "page": "content/handbook/marketing/developer-relations/engineering/core-team.md", "answer": "Any Core Team member or GitLab team member, using a confidential issue in the Core Team group"}
+{"id": "p04", "question": "Which team runs our ongoing nurture email campaigns?", "page": "content/handbook/marketing/lifecycle-marketing/_index.md", "answer": "Lifecycle Marketing"}
+{"id": "p05", "question": "Which online courses are suggested for stress and better sleep when working remotely?", "page": "content/handbook/company/culture/all-remote/mental-health.md"}
+{"id": "p06", "question": "How do I check whether an e-gift card I sent to a prospect was claimed?", "page": "content/handbook/marketing/marketing-operations/brilliant.md", "answer": "On the sends tab in Reachdesk"}
+{"id": "p07", "question": "What should a GitLab user persona include?", "page": "content/handbook/product/ux/persona-creation/index.md"}
+{"id": "p08", "question": "What happens after a partner's marketing funds request comes in?", "page": "content/handbook/resellers/channel-program-guide/mdf.md", "answer": "The Partner Marketing Manager gets an email alert to approve it"}
+{"id": "p09", "question": "How do I reply from my own work email but still have it tracked as a Zendesk ticket?", "page": "content/handbook/marketing/developer-relations/workflows-tools/e-mail.md", "answer": "Set up and use email aliases"}
+{"id": "p10", "question": "What makes someone a good candidate for the Partner Champions program?", "page": "content/handbook/resellers/partner-champions-program/_index.md"}
+{"id": "p11", "question": "How is the number of handbook pages counted?", "page": "content/handbook/about/_index.md"}
+{"id": "p12", "question": "How long are community pairing sessions, and who can join?", "page": "content/handbook/marketing/developer-relations/engineering/community-pairing-sessions.md", "answer": "Usually 1 hour, open to anyone in the GitLab community, team members or not"}
+{"id": "p13", "question": "What does the Digital Experience team's Slack bot do?", "page": "content/handbook/marketing/digital-experience/engineering/dexbot.md"}
+{"id": "p14", "question": "How does GitLab help public sector customers stay ahead of security threats?", "page": "content/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/public-sector-gtm.md"}
+{"id": "p15", "question": "Do self-managed applications to the open source program need manual verification?", "page": "content/handbook/marketing/developer-relations/programs/open-source-program/oss-program-workflows.md", "answer": "Yes. Only the GitLab.com flow is fully automated"}
+{"id": "p16", "question": "How do we decide which ZoomInfo users should lose their license?", "page": "content/handbook/marketing/marketing-operations/zoominfo.md", "answer": "Review users who haven't accessed it in the last 30 days and contact them"}
+{"id": "p17", "question": "How do I report an item that is missing from the navigation inventory?", "page": "content/handbook/product/ux/navigation/inventory.md", "answer": "Open an issue in gitlab-org/gitlab"}
+{"id": "p18", "question": "Is there a test I can take to explore my own unconscious bias?", "page": "content/handbook/company/culture/inclusion/unconscious-bias.md", "answer": "The Implicit Association Test (IAT)"}
+{"id": "p19", "question": "How do I share my screen during a live Vimeo broadcast?", "page": "content/handbook/marketing/marketing-operations/vimeo.md", "answer": "With the browser-based encoder, on the Vimeo live settings page"}
+{"id": "p20", "question": "Why does GitLab encourage shipping small changes instead of polished work?", "page": "content/handbook/company/culture/_index.md"}
+{"id": "p21", "question": "How can managers keep remote employees engaged?", "page": "content/handbook/company/culture/all-remote/being-a-great-remote-manager.md"}
+{"id": "p22", "question": "How does GitLab approach neuroinclusion?", "page": "content/handbook/company/culture/inclusion/neurodiversity-and-neuroinclusion/understanding-neurodivergence.md"}
+{"id": "p23", "question": "Can in-app broadcast messages be aimed at certain pages?", "page": "content/handbook/product/product-processes/pm-procedures/_index.md", "answer": "Yes, they can be targeted by URL"}
+{"id": "p24", "question": "What is the difference between a direct and an indirect competitor?", "page": "content/handbook/product/ux/competitor-evaluations.md"}
+{"id": "p25", "question": "How do product managers find out what buyers want?", "page": "content/handbook/product/product-processes/sensing-mechanisms.md"}
+{"id": "p26", "question": "What is a category maturity scorecard for?", "page": "content/handbook/product/ux/category-maturity/category-maturity-scorecards/index.md"}
+{"id": "p27", "question": "Is a hosted design prototype the end of the design work?", "page": "content/handbook/product/ux/ux-resources/publishing-claude-prototypes.md", "answer": "No, it is a way to learn quickly"}
+{"id": "p28", "question": "How long is the weekly executive group meeting, and what day is it?", "page": "content/handbook/company/e-group-weekly.md", "answer": "80 minutes, on Mondays"}
+{"id": "p29", "question": "How many people were on the team at the Austin summit in 2016?", "page": "content/handbook/company/culture/summit/previous.md", "answer": "85"}
+{"id": "p30", "question": "What should I keep in mind when using cultural dimensions to understand colleagues?", "page": "content/handbook/company/culture/cross-culture-collaboration-guide.md", "answer": "They are relative, not absolute, and each person is unique"}
+{"id": "p31", "question": "In which month does the .0 release come out each year?", "page": "content/handbook/product/product-processes/milestones.md", "answer": "May"}
+{"id": "p32", "question": "How does the Growth team put time off on its shared calendar?", "page": "content/handbook/product/groups/growth/direction.md", "answer": "Calendar Sync in the Time Off by Deel Slack app"}
+{"id": "p33", "question": "Is GitLab an equal opportunity employer?", "page": "content/handbook/hiring/candidate-faq/_index.md", "answer": "Yes"}
+{"id": "p34", "question": "How can people at all-remote companies separate work from personal life?", "page": "content/handbook/company/culture/all-remote/drawbacks.md"}
+{"id": "p35", "question": "What is a Main Job in Jobs to be Done?", "page": "content/handbook/product/ux/jobs-to-be-done/_index.md"}
+{"id": "p36", "question": "How does GitLab keep acting like a startup as it grows?", "page": "content/handbook/company/only-healthy-constraints.md"}
+{"id": "p37", "question": "How should I spend my first week of remote work?", "page": "content/handbook/company/culture/all-remote/getting-started.md"}
+{"id": "p38", "question": "How do parents who work from home protect family time on their calendar?", "page": "content/handbook/company/culture/all-remote/parenting.md"}
+{"id": "p39", "question": "Can I talk to someone who has done the PM internship before I apply?", "page": "content/handbook/product/product-management/internship.md", "answer": "Yes, schedule a coffee chat with any of the alumni"}
+{"id": "p40", "question": "How do we decide whether a feature belongs to Continuous Integration or Runner?", "page": "content/handbook/product/groups/verify.md"}
+{"id": "p41", "question": "Which Slack channel is for thanking teammates?", "page": "content/handbook/communication/chat.md", "answer": "#thanks"}
+{"id": "p42", "question": "Where should a partner start with sales accreditation?", "page": "content/handbook/resellers/partner-enablement/power.md", "answer": "The Professional Sales Accreditation for Partners course in GitLab University"}
+{"id": "p43", "question": "Can I get a WebEx or Teams license to meet with a customer?", "page": "content/handbook/communication/zoom/_index.md", "answer": "Yes, if there is a business need and Zoom isn't accepted"}
+{"id": "p44", "question": "What are the ways to sell together with alliance partners?", "page": "content/handbook/alliances/_index.md"}
+{"id": "p45", "question": "Can I use merge immediately for an urgent handbook change?", "page": "content/handbook/about/handbook-usage.md", "answer": "Only for critical public information, with PR or Legal approval"}
+{"id": "p46", "question": "When should I avoid holding a meeting?", "page": "content/handbook/communication/sync-vs-async-culture.md"}
+{"id": "p47", "question": "What training do partners have to complete?", "page": "content/handbook/resellers/training.md"}
+{"id": "p48", "question": "Should I open an issue or a merge request to suggest a change?", "page": "content/handbook/communication/_index.md", "answer": "A merge request"}
+{"id": "p49", "question": "How do I refer a candidate in Greenhouse?", "page": "content/handbook/hiring/referral-process.md", "answer": "Log in and click the Add a Referral button"}
+{"id": "p50", "question": "Can partners rebrand the service package templates?", "page": "content/handbook/resellers/partner-enablement/partner-migration-services.md", "answer": "Yes, it is encouraged"}
+{"id": "e01", "question": "Do we use holidays in Zendesk schedules?", "page": "content/handbook/eta/css/zendesk/schedules/_index.md", "answer": "No, and using them needs legal approval"}
+{"id": "e02", "question": "What happens to incoming email if the cells email gateway goes down?", "page": "content/handbook/engineering/architecture/design-documents/cells/impacted_features/incoming-email.md", "answer": "It waits in the mailbox until the gateway recovers"}
+{"id": "e03", "question": "Where do I ask a general question about Duo Chat?", "page": "content/handbook/engineering/ai/ai-clients/duo-chat/_index.md", "answer": "The #g_duo_chat Slack channel"}
+{"id": "e04", "question": "How can workspaces use images from a private container registry?", "page": "content/handbook/engineering/architecture/design-documents/workspaces/decisions/013_create_workspace_from_private_container.md"}
+{"id": "e05", "question": "Which GitOps tool is the golden path for reconciliation in GitLab CD?", "page": "content/handbook/engineering/architecture/design-documents/gitlab_cd/_index.md", "answer": "ArgoCD"}
+{"id": "e06", "question": "What is the goal of workload identity federation in GitLab?", "page": "content/handbook/engineering/architecture/design-documents/gitlab_workload_identity_federation/_index.md"}
+{"id": "e07", "question": "What process do I follow when a customer sends a request for proposal?", "page": "content/handbook/security/security-assurance/field-security/field-security-rfp.md"}
+{"id": "e08", "question": "What must be visible in an access review screenshot?", "page": "content/handbook/security/security-assurance/security-compliance/access-reviews.md", "answer": "The workstation's system clock, showing date and time"}
+{"id": "e09", "question": "What are the objectives of the infrastructure operational excellence meeting?", "page": "content/handbook/engineering/infrastructure-platforms/operational-excellence.md"}
+{"id": "e10", "question": "Who owns the customer relationship during prospecting?", "page": "content/handbook/sales/prospecting.md", "answer": "The AE"}
+{"id": "e11", "question": "Which feature flag hides experimental Organizations work?", "page": "content/handbook/engineering/infrastructure-platforms/tenant-scale/organizations/release-stages.md", "answer": "org_stage_experimental"}
+{"id": "e12", "question": "Which labels does a new infrastructure security issue get?", "page": "content/handbook/security/product-security/infrastructure-security/issue-lifecycle.md"}
+{"id": "e13", "question": "How do I push out a Zendesk dynamic content change without waiting for the schedule?", "page": "content/handbook/eta/css/zendesk/dynamic-content/_index.md", "answer": "Click the play button for the sync item on the scheduled pipelines page"}
+{"id": "e14", "question": "How do I contact Deal Desk about an opportunity?", "page": "content/handbook/sales/field-operations/sales-operations/deal-desk.md", "answer": "Use the Request Support workflow on the opportunity"}
+{"id": "e15", "question": "What happens to sales kickoff session proposals that are not chosen?", "page": "content/handbook/sales/training/sko/sko-planning.md", "answer": "They move to the Field Enablement Backlog"}
+{"id": "e16", "question": "Can I delete a Zendesk deletion schedule that is still active?", "page": "content/handbook/eta/css/zendesk/deletion-schedules/_index.md", "answer": "No, it must be deactivated first"}
+{"id": "e17", "question": "Can a vendor subcontract work under a GitLab purchase order?", "page": "content/handbook/finance/procurement/vendor-guidelines/po-terms.md", "answer": "Only with GitLab's written authorization"}
+{"id": "e18", "question": "Are shared user accounts allowed?", "page": "content/handbook/security/planning/security-development-deployment-requirements.md", "answer": "No"}
+{"id": "e19", "question": "How do I update my Android phone so it passes the Okta device check?", "page": "content/handbook/security/corporate/systems/okta/policy/device-posture-checks/device-posture-android/_index.md", "answer": "Settings, System, then Software update"}
+{"id": "e20", "question": "Can I customize the instance-level Kubernetes cluster in the demo cloud?", "page": "content/handbook/customer-experience/demo-systems/tutorials/getting-started/_index.md", "answer": "No"}
+{"id": "e21", "question": "What do I need in place before starting Salesforce development work?", "page": "content/handbook/sales/field-operations/sales-systems/_index.md"}
+{"id": "e22", "question": "What is Zuora Collect used for?", "page": "content/handbook/business-technology/enterprise-applications/guides/zuora-collect.md"}
+{"id": "e23", "question": "Who can attend Professional Services Tech Talks?", "page": "content/handbook/customer-experience/professional-services-engineering/enablement.md", "answer": "Everyone is welcome"}
+{"id": "e24", "question": "Do solutions architects join the first qualifying meeting with a customer?", "page": "content/handbook/solutions-architects/processes/_index.md", "answer": "They may, case by case"}
+{"id": "e25", "question": "What is the goal of the executive sponsorship program?", "page": "content/handbook/sales/field-operations/field-enablement/executive-sponsor-program.md"}
+{"id": "e26", "question": "How is a compliance gap analysis performed?", "page": "content/handbook/security/security-assurance/security-compliance/gap-analysis-program.md"}
+{"id": "e27", "question": "How many weeks of paid parental leave does GitLab offer?", "page": "content/handbook/people-group/time-off-and-absence/leave-types.md", "answer": "16 weeks"}
+{"id": "e28", "question": "Can the integrations team build Slack automations for us?", "page": "content/handbook/business-technology/enterprise-applications/integrations/_index.md", "answer": "Yes, with Workato's built-in Slack connector"}
+{"id": "e29", "question": "What has to happen before a personal prompt becomes a shared process?", "page": "content/handbook/eta/ai/strategy/prompts-are-process/_index.md", "answer": "It goes through an owner and a review"}
+{"id": "e30", "question": "What is a Customer Success Manager responsible for?", "page": "content/handbook/customer-experience/account-team.md"}
+{"id": "e31", "question": "What should I add to the issue after enabling a feature flag for a customer?", "page": "content/handbook/support/workflows/saas_feature_flags.md", "answer": "A screenshot of the ChatOps response and the relevant Zendesk ticket"}
+{"id": "e32", "question": "How should alliance partner tickets be named?", "page": "content/handbook/support/partnerships/alliance-partner-support-guide.md", "answer": "Customer name, alliance partner ticket ID, then ticket subject"}
+{"id": "e33", "question": "How do I check that background migrations finished after a GitLab upgrade?", "page": "content/handbook/customer-experience/professional-services-engineering/education-services/ilt-labs/sysadminhandsonlab4k8s.md", "answer": "Admin, Monitoring, then Background migrations"}
+{"id": "e34", "question": "Why does Support have a ticket style guide?", "page": "content/handbook/support/workflows/ticketing_style_guide.md"}
+{"id": "e35", "question": "How do I report an abusive comment on GitLab.com?", "page": "content/handbook/security/security-operations/trustandsafety/abuse-on-gitlab-com.md", "answer": "Use the Report abuse to admin button"}
+{"id": "e36", "question": "How do I check that a new Zendesk group was created in the sandbox?", "page": "content/handbook/eta/css/testing/zendesk/groups.md", "answer": "Look under People, Team, Groups in the admin panel"}
+{"id": "e37", "question": "How many years ahead does the data team design for?", "page": "content/handbook/enterprise-data/organization/principles.md", "answer": "Two or more years"}
+{"id": "e38", "question": "What are GitLab's physical security zones?", "page": "content/handbook/security/policies_and_standards/physical-security-standard-for-company-assets.md"}
+{"id": "e39", "question": "How does the linear attribution model split credit?", "page": "content/handbook/enterprise-data/marketing-analytics/marketing-analytics-data/marketing-analytics-data-sfdc.md", "answer": "Evenly across every touchpoint"}
+{"id": "e40", "question": "What does a first responder do in the community forum?", "page": "content/handbook/support/workflows/community-support.md"}
+{"id": "e41", "question": "What is the purpose of Support Readiness?", "page": "content/handbook/support/readiness/_index.md"}
+{"id": "e42", "question": "How do I investigate a 500 error a customer is seeing?", "page": "content/handbook/support/workflows/500_errors.md", "answer": "Search Kibana or Sentry"}
+{"id": "e43", "question": "How does the marketing analytics team turn down a request?", "page": "content/handbook/enterprise-data/marketing-analytics/_index.md"}
+{"id": "e44", "question": "How should I prepare for sales objections before a meeting?", "page": "content/handbook/solutions-architects/sa-practices/effective-objection-handling-practice.md"}
+{"id": "e45", "question": "Does the data team hold meetings on Fridays?", "page": "content/handbook/enterprise-data/how-we-work/calendar.md", "answer": "It follows No Meetings Fridays, though it can't promise never"}
+{"id": "e46", "question": "How should a CFO Shadow introduce themselves in meetings?", "page": "content/handbook/finance/growth-and-development/cfo-shadow-program.md"}
+{"id": "e47", "question": "How do I create a new tag in Zendesk?", "page": "content/handbook/eta/css/zendesk/tags/_index.md", "answer": "Type it in the Tags box and press the spacebar"}
+{"id": "e48", "question": "How do I set up a preference test in Qualtrics?", "page": "content/handbook/upstream-studios/experience-research/preference-testing/index.md"}
+{"id": "e49", "question": "Which fields are required for an offline cloud license?", "page": "content/handbook/support/license-and-renewals/workflows/self-managed/creating_licenses.md"}
+{"id": "e50", "question": "How should I cancel a Calendly event?", "page": "content/handbook/tools-and-tips/other-apps.md", "answer": "In Calendly, not in Google Calendar"}
+{"id": "m01", "question": "What does the psychological safety short course help with?", "page": "content/handbook/leadership/emotional-intelligence/psychological-safety-short-course.md"}
+{"id": "m02", "question": "How are calibration sessions organized in the Product division?", "page": "content/handbook/product/product-leaders/people-ops-for-product.md", "answer": "By leadership layer, with only Director+ sessions formally organized"}
+{"id": "m03", "question": "What should support managers look at when first response time is below target?", "page": "content/handbook/support/managers/metrics-analysis/actions.md"}
+{"id": "m04", "question": "What should a support manager put first when priorities compete?", "page": "content/handbook/support/managers/amer.md", "answer": "Unassigned account escalations"}
+{"id": "m05", "question": "Is a retrospective required after an involuntary offboarding in Engineering?", "page": "content/handbook/people-group/offboarding/_index.md", "answer": "Yes"}
+{"id": "m06", "question": "Why might someone be rated as Developing in a talent assessment?", "page": "content/handbook/people-group/talent-assessment.md"}
+{"id": "m07", "question": "What agenda format is recommended for daily standups?", "page": "content/handbook/leadership/1-1/suggested-agenda-format.md", "answer": "The hallway section of the 1:1 agenda"}
+{"id": "m08", "question": "How should managers use call scorecards when coaching?", "page": "content/handbook/solutions-architects/sa-manager/gong-scorecards.md"}
+{"id": "m09", "question": "How did the Create engineering managers make one-on-ones more efficient?", "page": "content/handbook/engineering/devops/create/engineering-managers/meetings.md", "answer": "They split them into Verbalize and Read Only sections"}
+{"id": "m10", "question": "By what hire date is someone eligible for the merit review?", "page": "content/handbook/total-rewards/compensation/compensation-review-cycle/_index.md", "answer": "On or before January 31st"}
+{"id": "m11", "question": "Who should I go to with a concern about a colleague's communication or conduct?", "page": "content/handbook/people-group/team-member-relations.md"}
+{"id": "m12", "question": "Who gives feedback to an internal candidate who was not selected?", "page": "content/handbook/hiring/talent-acquisition-framework/internal-hiring-process.md", "answer": "The Recruiter if they are not qualified to move forward, or the hiring manager if they are declined after interviews"}
+{"id": "m13", "question": "Who do I coordinate with to book the Chief Revenue Officer?", "page": "content/handbook/eba/e-group-scheduling.md", "answer": "The Staff EBA"}
+{"id": "m14", "question": "What guidelines apply when collecting people data?", "page": "content/handbook/people-group/people-ops-tech-analytics/people-analytics/data-governance.md"}
+{"id": "m15", "question": "Can CEO shadows speak up during meetings?", "page": "content/handbook/ceo/shadow.md", "answer": "They can share insights in chat, in GitLab internal meetings only"}
+{"id": "m16", "question": "Who approves a business plan in the financial planning process?", "page": "content/handbook/finance/financial-planning-and-analysis/_index.md", "answer": "CFO, CRO, CMO, CPO and the E-Group"}
+{"id": "m17", "question": "When are the offboarding cases created in Compass?", "page": "content/handbook/people-group/offboarding/offboarding_standards.md", "answer": "Automatically, on the last working day"}
+{"id": "m18", "question": "How should leaders guide a team through hard times?", "page": "content/handbook/leadership/managing-conflict/leading-through-adversity.md"}
+{"id": "m19", "question": "What do weekly one-on-ones in Support aim to do?", "page": "content/handbook/support/managers/support-1-1s.md"}
+{"id": "m20", "question": "What were Create stage OKRs based on?", "page": "content/handbook/engineering/devops/create/engineering-managers/okrs.md", "answer": "The sub-department, department and division OKRs"}
+{"id": "m21", "question": "How should a support manager use what they learn about a new team member?", "page": "content/handbook/support/managers/getting-to-know-you.md"}
+{"id": "m22", "question": "What is the Quarterly Talent Review?", "page": "content/handbook/people-group/quarterly-talent-review.md"}
+{"id": "m23", "question": "Who counts as a product leader?", "page": "content/handbook/product/product-leaders/product-leadership.md", "answer": "All Directors and above in Product"}
+{"id": "m24", "question": "Does the CEO prefer Slack or email?", "page": "content/handbook/ceo/_index.md", "answer": "Slack"}
+{"id": "m25", "question": "What should support managers do each week to stay close to customer work?", "page": "content/handbook/support/managers/manager-responsibilities.md"}
+{"id": "m26", "question": "When was sub-department calibration due in Development in 2023?", "page": "content/handbook/engineering/workflow/development-processes/talent-assessment.md", "answer": "2023-11-16"}
+{"id": "m27", "question": "How does a People Group team member get access to restricted people dashboards?", "page": "content/handbook/people-group/people-ops-tech-analytics/people-analytics/people-tableau.md", "answer": "Request Tableau Special Permissions through Lumos"}
+{"id": "m28", "question": "What kind of company does GitLab look to acquire?", "page": "content/handbook/acquisitions/_index.md"}
+{"id": "m29", "question": "What should a manager hand over when delegating?", "page": "content/handbook/leadership/effective-delegation.md", "answer": "Authority, information and resources"}
+{"id": "m30", "question": "What kinds of solutions architect work should leaders recognize?", "page": "content/handbook/solutions-architects/sa-manager/_index.md"}
+{"id": "m31", "question": "How is underperformance defined for support engineers?", "page": "content/handbook/support/managers/performance-management.md", "answer": "Not meeting agreed goals for 4 consecutive weeks"}
+{"id": "m32", "question": "How do I handle a crucial conversation on an all-remote team?", "page": "content/handbook/leadership/crucial-conversations.md"}
+{"id": "m33", "question": "How long is the product champion's video about an acquisition?", "page": "content/handbook/acquisitions/acquisition-process/integration.md", "answer": "Up to 10 minutes"}
+{"id": "m34", "question": "How many levels down should leaders know the details of their organization?", "page": "content/handbook/leadership/no-matrix-organization.md", "answer": "Three"}
+{"id": "m35", "question": "At what time is access turned off on someone's last day?", "page": "content/handbook/people-group/offboarding/faq.md", "answer": "4pm local time"}
+{"id": "m36", "question": "How long should an internal transfer take?", "page": "content/handbook/people-group/promotions-transfers.md", "answer": "Up to 4 weeks is usually reasonable"}
+{"id": "m37", "question": "Who responds if news of a possible acquisition leaks?", "page": "content/handbook/acquisitions/acquisition-process/acquisition-process-communications.md", "answer": "The GitLab Communications team"}
+{"id": "m38", "question": "Where is a support engineer's promotion announced?", "page": "content/handbook/support/managers/promoting-a-support-team-member.md", "answer": "The #team-member-updates Slack channel"}
+{"id": "m39", "question": "Where do I create an issue for the People Engineering team?", "page": "content/handbook/people-group/people-ops-tech-analytics/_index.md", "answer": "The People Group Engineering project"}
+{"id": "m40", "question": "Are underperforming team members always offered a formal remediation plan?", "page": "content/handbook/leadership/underperformance.md", "answer": "No"}
+{"id": "m41", "question": "What is the will and skill framework?", "page": "content/handbook/leadership/coaching.md"}
+{"id": "m42", "question": "Which books on coaching are recommended for engineering managers?", "page": "content/handbook/engineering/devops/create/engineering-managers/books.md"}
+{"id": "m43", "question": "Who runs the technical interview for support engineers?", "page": "content/handbook/support/managers/hiring.md", "answer": "Support engineers"}
+{"id": "m44", "question": "What are the stages of the acquisition process?", "page": "content/handbook/acquisitions/acquisition-process/_index.md", "answer": "Pipeline building, exploratory, early diligence, confirmatory due diligence, integration"}
+{"id": "m45", "question": "What is a skip level meeting useful for?", "page": "content/handbook/leadership/skip-levels.md"}
+{"id": "m46", "question": "Which indicators do Create managers consider when assessing performance?", "page": "content/handbook/engineering/devops/create/talent-assessments/index.md"}
+{"id": "m47", "question": "How can people leaders build trust in a remote team?", "page": "content/handbook/leadership/building-trust.md"}
+{"id": "m48", "question": "What does a CPO shadow do?", "page": "content/handbook/product/product-leaders/cpo-shadow-program.md"}
+{"id": "m49", "question": "What are People Analytics office hours for?", "page": "content/handbook/people-group/people-ops-tech-analytics/people-analytics/office-hours.md"}
+{"id": "m50", "question": "What are the two phases of making a decision at GitLab?", "page": "content/handbook/leadership/making-decisions.md", "answer": "A data gathering phase and a decision phase"}

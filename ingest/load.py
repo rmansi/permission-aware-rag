@@ -12,6 +12,7 @@ from common import EMBED_DIM, EMBED_MODEL, LEVELS, connect, load_model
 
 INPUT = Path("data/chunks.jsonl")
 BATCH = 256  # chunks saved to the database at a time
+MAX_REMOVED = 0.2  # stop if more than this share would disappear at once
 
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS chunks (
@@ -23,11 +24,21 @@ CREATE TABLE IF NOT EXISTS chunks (
     access_level  text NOT NULL CHECK (access_level IN ({", ".join(f"'{x}'" for x in LEVELS)})),
     text          text NOT NULL,
     content_hash  text NOT NULL,
-    source_commit text NOT NULL,
+    source_commit text NOT NULL,  -- the handbook version this text was last changed from
     embed_hash    text NOT NULL,
     embedding     vector({EMBED_DIM}) NOT NULL,
     updated_at    timestamptz NOT NULL DEFAULT now()
 )
+"""
+
+# Postgres keeps this column up to date by itself whenever a chunk changes.
+# A, B and D mark titles, headings and body text, so search can weigh them.
+KEYWORDS = """
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS keywords tsvector GENERATED ALWAYS AS (
+    setweight(to_tsvector('english', title), 'A') ||
+    setweight(to_tsvector('english', heading), 'B') ||
+    setweight(to_tsvector('english', text), 'D')
+) STORED
 """
 
 COLUMNS = ["chunk_id", "path", "url", "title", "heading", "access_level",
@@ -56,13 +67,33 @@ def read_chunks() -> dict[str, dict]:
     return chunks
 
 
+def check_removal(missing: int, stored: int, what: str) -> None:
+    """A broken download looks just like a mass deletion, so stop and ask."""
+    if stored and missing / stored > MAX_REMOVED:
+        raise SystemExit(
+            f"Stopped: {missing} of {stored} stored {what} are missing from the new data. Nothing was removed.\n"
+            "If that is really what you want, raise MAX_REMOVED in ingest/load.py and run this again."
+        )
+
+
+def remove_deleted_pages(conn, paths: set[str]) -> int:
+    """Remove every stored page that isn't in `paths`. Returns how many were removed."""
+    stored = {path for (path,) in conn.execute("SELECT DISTINCT path FROM chunks").fetchall()}
+    gone = stored - paths
+    check_removal(len(gone), len(stored), "pages")
+    conn.execute("DELETE FROM chunks WHERE path = ANY(%s)", (list(gone),))
+    conn.commit()
+    return len(gone)
+
+
 def sync_existing(conn, chunks: dict[str, dict]) -> set[str]:
     """Remove outdated rows and refresh access levels. Returns the IDs still up to date.
 
     This runs before the slow embedding step, so a deleted page or a tightened
     access level takes effect straight away.
     """
-    stored = conn.execute("SELECT chunk_id, embed_hash, access_level, url, source_commit FROM chunks").fetchall()
+    stored = conn.execute("SELECT chunk_id, embed_hash, access_level, url FROM chunks").fetchall()
+    check_removal(sum(row[0] not in chunks for row in stored), len(stored), "chunks")
     outdated, changed, current = [], [], set()
     for chunk_id, embed_hash, *details in stored:
         new = chunks.get(chunk_id)
@@ -70,14 +101,14 @@ def sync_existing(conn, chunks: dict[str, dict]) -> set[str]:
             outdated.append(chunk_id)
             continue
         current.add(chunk_id)
-        wanted = [new["access_level"], new["url"], new["source_commit"]]
+        wanted = [new["access_level"], new["url"]]
         if details != wanted:
             changed.append((*wanted, chunk_id))
 
     with conn.cursor() as cur:
         cur.execute("DELETE FROM chunks WHERE chunk_id = ANY(%s)", (outdated,))
         cur.executemany(
-            "UPDATE chunks SET access_level = %s, url = %s, source_commit = %s, updated_at = now() "
+            "UPDATE chunks SET access_level = %s, url = %s, updated_at = now() "
             "WHERE chunk_id = %s", changed)
     conn.commit()
     print(f"Already stored: {len(current)}. Removed: {len(outdated)}. Details updated: {len(changed)}.")
@@ -88,6 +119,8 @@ def main() -> None:
     chunks = read_chunks()
     with connect() as conn:
         conn.execute(SCHEMA)
+        conn.execute(KEYWORDS)
+        conn.execute("CREATE INDEX IF NOT EXISTS chunks_keywords ON chunks USING gin (keywords)")
         conn.commit()
         current = sync_existing(conn, chunks)
 

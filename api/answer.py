@@ -27,6 +27,8 @@ Rules:
 - Be brief and clear. Write plain text without Markdown formatting."""
 
 CITATION = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
+# Some models write 【2】 or 【2†L1-L3】 instead of [2].
+OTHER_CITATION = re.compile(r"【(\d+(?:\s*,\s*\d+)*)[^】]*】")
 
 
 # Problems that usually pass by themselves. APIConnectionError includes timeouts.
@@ -118,18 +120,20 @@ def keep_real_citations(text: str, count: int) -> tuple[str, list[int]]:
         cited.extend(real)
         return "".join(f"[{n}]" for n in real)
 
+    text = OTHER_CITATION.sub(r"[\1]", text)
     text = CITATION.sub(fix, text)
     return text, sorted(set(cited))
 
 
-def answer(conn, model, question: str, role: str) -> dict:
+def answer(conn, model, question: str, role: str, ask=ask_model) -> dict:
+    # `ask` can be swapped, so the tests can save replies and reuse them.
     # The role filter runs in the database, so the AI model is never sent
     # text this role can't see, and so can't repeat it.
     chunks = search(conn, model, question, role, limit=8)
     sources = "\n\n".join(
         f"[{i}] {c['title']} > {c['heading']}\n{c['text']}" for i, c in enumerate(chunks, 1)
     )
-    reply, model_used = ask_model(SYSTEM_PROMPT, f"Sources:\n\n{sources}\n\nQuestion: {question}")
+    reply, model_used = ask(SYSTEM_PROMPT, f"Sources:\n\n{sources}\n\nQuestion: {question}")
     text, cited = keep_real_citations(reply or NOT_FOUND, len(chunks))
     return {
         "role": role,

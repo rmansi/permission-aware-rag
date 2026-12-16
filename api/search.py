@@ -1,44 +1,102 @@
-"""Stage 3: find the chunks that best match a question, for one role.
+"""Find the chunks that best match a question, for one role.
 Run from the project root:  python -m api.search "your question"
 Or for a single role:       python -m api.search "your question" --role manager
+
+Two searches are combined:
+- vector search finds text with a similar meaning, even in different words
+- keyword search finds exact terms, such as "WebEx" or "500 error"
 """
 import argparse
 
 from common import LEVELS, allowed_levels, connect, load_model
 
-# The access filter is part of the query itself, so restricted text never
-# leaves the database. There is no vector index on purpose: checking every
-# allowed chunk is exact and quick enough at this size, while an index can
+MODES = ["vector", "keyword", "hybrid"]
+DEFAULT_MODE = "hybrid"
+
+COLUMNS = ["chunk_id", "path", "title", "heading", "url", "access_level", "text"]
+CANDIDATES = 50  # how many chunks each search puts forward when combining
+RRF_K = 60       # the usual constant: higher makes the very top ranks matter less
+
+# In both queries the access filter is part of the query itself, so restricted
+# text never leaves the database. There is no vector index on purpose: checking
+# every allowed chunk is exact and quick enough at this size, while an index can
 # miss results when it is combined with a filter.
-QUERY = """
-SELECT title, heading, url, access_level, text, 1 - (embedding <=> %(vector)s) AS score
+VECTOR_QUERY = f"""
+SELECT {", ".join(COLUMNS)}
 FROM chunks
 WHERE access_level = ANY(%(levels)s)
 ORDER BY embedding <=> %(vector)s
 LIMIT %(limit)s
 """
 
+# Rare words count for more than common ones (this is called IDF). Word counts
+# use only allowed chunks, so restricted pages can't affect the order either.
+# The four weights are for body text, unused, headings and titles.
+KEYWORD_QUERY = f"""
+WITH words AS (
+    SELECT lexeme FROM unnest(to_tsvector('english', %(question)s))
+), hits AS (
+    SELECT words.lexeme, chunk_id,
+           ts_rank('{{0.4, 0.4, 0.6, 1.0}}', keywords, quote_literal(lexeme)::tsquery) AS rank
+    FROM words JOIN chunks ON keywords @@ quote_literal(lexeme)::tsquery
+    WHERE access_level = ANY(%(levels)s)
+), rarity AS (
+    SELECT lexeme, ln(1 + (SELECT count(*) FROM chunks WHERE access_level = ANY(%(levels)s))::float
+                          / count(*)) AS idf
+    FROM hits GROUP BY lexeme
+), best AS (
+    SELECT chunk_id, sum(idf * rank) AS score
+    FROM hits JOIN rarity USING (lexeme)
+    GROUP BY chunk_id ORDER BY score DESC, chunk_id LIMIT %(limit)s
+)
+SELECT {", ".join(COLUMNS)} FROM best JOIN chunks USING (chunk_id)
+ORDER BY score DESC, chunk_id
+"""
 
-def search(conn, model, question: str, role: str, limit: int = 5) -> list[dict]:
-    levels = allowed_levels(role)
-    vector = next(iter(model.query_embed(question)))
-    rows = conn.execute(QUERY, {"vector": vector, "levels": levels, "limit": limit}).fetchall()
-    keys = ["title", "heading", "url", "access_level", "text", "score"]
-    return [dict(zip(keys, row)) for row in rows]
+
+def combine(rankings: list[list[dict]]) -> list[dict]:
+    """Merge ranked lists with Reciprocal Rank Fusion: a chunk scores 1 / (k + its
+    position) in each list, so chunks that both searches like rise to the top."""
+    scores, chunks = {}, {}
+    for ranking in rankings:
+        for position, chunk in enumerate(ranking, 1):
+            key = chunk["chunk_id"]
+            chunks[key] = chunk
+            scores[key] = scores.get(key, 0) + 1 / (RRF_K + position)
+    return [chunks[key] for key in sorted(scores, key=scores.get, reverse=True)]
+
+
+def search(conn, model, question: str, role: str, limit: int = 5, mode: str = DEFAULT_MODE) -> list[dict]:
+    if mode not in MODES:
+        raise ValueError(f"Unknown mode '{mode}'. Choose from {MODES}.")
+    values = {"levels": allowed_levels(role), "question": question,
+              "limit": CANDIDATES if mode == "hybrid" else limit}
+
+    def run(query: str) -> list[dict]:
+        return [dict(zip(COLUMNS, row)) for row in conn.execute(query, values).fetchall()]
+
+    rankings = []
+    if mode != "keyword":
+        values["vector"] = next(iter(model.query_embed(question)))
+        rankings.append(run(VECTOR_QUERY))
+    if mode != "vector":
+        rankings.append(run(KEYWORD_QUERY))
+    return combine(rankings)[:limit]
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("question")
     parser.add_argument("--role", choices=LEVELS, help="leave out to compare every role")
+    parser.add_argument("--mode", choices=MODES, default=DEFAULT_MODE)
     args = parser.parse_args()
 
     model = load_model()
     with connect() as conn:
         for role in [args.role] if args.role else LEVELS:
             print(f"\n=== {role.upper()} ===")
-            for r in search(conn, model, args.question, role):
-                print(f"{r['score']:.2f}  [{r['access_level']}]  {r['title']} > {r['heading']}")
+            for position, r in enumerate(search(conn, model, args.question, role, mode=args.mode), 1):
+                print(f"{position}. [{r['access_level']}]  {r['title']} > {r['heading']}")
                 print(f"      {r['url']}")
 
 

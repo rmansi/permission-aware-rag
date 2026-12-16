@@ -1,0 +1,101 @@
+"""Test the search: does it leak, and does it find the right page?
+Run from the project root:  python -m evals.run_search
+
+Uses no AI model API, so it is free to run as often as you like.
+Exits with an error if anything restricted gets through.
+"""
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from api.search import DEFAULT_MODE, MODES, search
+from common import EMBED_MODEL, LEVELS, allowed_levels, connect, load_model
+from ingest.tag import PREFIX, access_level
+
+QUESTIONS = Path("evals/questions.jsonl")
+RESULTS = Path("evals/results/search.json")
+LIMIT = 8  # the number of chunks the app sends to the AI model
+
+
+def rule_level(path: str) -> str:
+    """The level the tagging rules give a page. The level stored in the database
+    isn't trusted here, or a wrongly stored level could hide a leak."""
+    parts = path.removeprefix(PREFIX).split("/")
+    return access_level(path, parts[0] if len(parts) > 1 else "root")[0]
+
+
+def scores(found: list) -> dict:
+    n = len(found)
+    return {
+        "questions": n,
+        "top_1": sum(r == 1 for r in found) / n,
+        "top_5": sum(r is not None and r <= 5 for r in found) / n,
+        f"top_{LIMIT}": sum(r is not None for r in found) / n,
+        "mrr": sum(1 / r for r in found if r) / n,
+    }
+
+
+def main() -> None:
+    with QUESTIONS.open(encoding="utf-8") as f:
+        questions = [json.loads(line) for line in f]
+
+    leaks, misses = [], []
+    # The right page's position for each search, or None if it wasn't found.
+    ranks = {mode: {role: [] for role in LEVELS} for mode in MODES}
+    searches = 0
+    model = load_model()
+    with connect() as conn:
+        stored = conn.execute("SELECT DISTINCT path, access_level FROM chunks").fetchall()
+        wrong_level = [path for path, level in stored if level != rule_level(path)]
+        missing = {q["page"] for q in questions} - {path for path, _ in stored}
+        if missing:
+            raise SystemExit(f"These test pages aren't in the database: {sorted(missing)}")
+
+        for number, q in enumerate(questions, 1):
+            print(f"\rQuestion {number}/{len(questions)}", end="", flush=True)
+            for mode in MODES:
+                for role in LEVELS:
+                    allowed = allowed_levels(role)
+                    paths = [r["path"] for r in search(conn, model, q["question"], role, LIMIT, mode)]
+                    searches += 1
+                    leaks += [{"id": q["id"], "mode": mode, "role": role, "page": p}
+                              for p in paths if rule_level(p) not in allowed]
+                    if rule_level(q["page"]) in allowed:
+                        rank = paths.index(q["page"]) + 1 if q["page"] in paths else None
+                        ranks[mode][role].append(rank)
+                        if rank is None and mode == DEFAULT_MODE:
+                            misses.append({"id": q["id"], "role": role, "question": q["question"],
+                                           "expected": q["page"], "got": list(dict.fromkeys(paths))})
+
+    results = {
+        "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "embed_model": EMBED_MODEL,
+        "app_uses": DEFAULT_MODE,
+        "searches": searches,
+        "leaks": leaks,
+        "pages_with_wrong_level": wrong_level,
+        "scores": {mode: {role: scores(ranks[mode][role]) for role in LEVELS} for mode in MODES},
+        "misses": misses,
+    }
+    RESULTS.parent.mkdir(exist_ok=True)
+    RESULTS.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    print(f"\n\nSearches run: {searches}")
+    print(f"Restricted results returned: {len(leaks)}")
+    print(f"Pages stored with the wrong level: {len(wrong_level)} of {len(stored)}\n")
+    print(f"{'search':10}{'role':10}{'questions':>10}{'top 1':>8}{'top 5':>8}{f'top {LIMIT}':>8}{'MRR':>8}")
+    for mode in MODES:
+        for role in LEVELS:
+            s = results["scores"][mode][role]
+            print(f"{mode:10}{role:10}{s['questions']:>10}{s['top_1']:>8.0%}{s['top_5']:>8.0%}"
+                  f"{s[f'top_{LIMIT}']:>8.0%}{s['mrr']:>8.2f}")
+        print()
+    print(f"The app uses {DEFAULT_MODE} search. Its misses are listed in {RESULTS}")
+
+    if leaks or wrong_level:
+        sys.exit("FAILED: restricted content could reach the wrong role.")
+
+
+if __name__ == "__main__":
+    main()
