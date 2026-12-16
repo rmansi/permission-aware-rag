@@ -13,15 +13,19 @@ from common import connect
 from ingest import chunk, collect, load, tag
 
 
+HANDBOOK_URL = "https://gitlab.com/gitlab-com/content-sites/handbook.git"
+
+
 def download() -> None:
-    """Move the local copy to the newest handbook version."""
+    """Get the newest handbook version, or the whole handbook the first time."""
     repo = str(collect.HANDBOOK_REPO)
-    if not (collect.HANDBOOK_REPO / ".git").exists():
-        raise SystemExit(f"{repo} isn't a git download. See 'Run it' in the README.")
-    print("Getting the latest handbook...")
+    print("Getting the latest handbook...", flush=True)
     try:
-        subprocess.run(["git", "-C", repo, "fetch", "--depth", "1", "origin", "HEAD"], check=True)
-        subprocess.run(["git", "-C", repo, "reset", "--hard", "FETCH_HEAD"], check=True)
+        if (collect.HANDBOOK_REPO / ".git").exists():
+            subprocess.run(["git", "-C", repo, "fetch", "--depth", "1", "origin", "HEAD"], check=True)
+            subprocess.run(["git", "-C", repo, "reset", "--hard", "FETCH_HEAD"], check=True)
+        else:
+            subprocess.run(["git", "clone", "--quiet", "--depth", "1", HANDBOOK_URL, repo], check=True)
     except subprocess.CalledProcessError:
         raise SystemExit("Couldn't download the handbook. Nothing was changed in the database.")
 
@@ -43,9 +47,11 @@ def update_database() -> None:
         load.prepare_database(conn)
         removed = load.remove_deleted_pages(conn, set(after))
 
-    added = after.keys() - before.keys()
-    edited = {p for p in after.keys() & before.keys() if after[p] != before[p]}
-    print(f"Pages added: {len(added)}. Edited: {len(edited)}. Removed from the database: {removed}.")
+    print(f"Deleted pages removed from the database: {removed}.")
+    if before:  # there is nothing to compare with the first time
+        added = after.keys() - before.keys()
+        edited = {p for p in after.keys() & before.keys() if after[p] != before[p]}
+        print(f"Pages added: {len(added)}. Edited: {len(edited)}.")
 
     tag.main()
     chunk.main()

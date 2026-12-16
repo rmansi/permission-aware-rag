@@ -11,20 +11,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from api.search import DEFAULT_MODE, MODES, SOURCES_PER_ANSWER, search
-from common import EMBED_MODEL, LEVELS, allowed_levels, connect, load_model, reading_as
-from ingest.tag import PREFIX, access_level
+from common import EMBED_MODEL, LEVELS, allowed_levels, connect, load_model
+from evals.audit import audit, rule_level
 
 QUESTIONS = Path("evals/questions.jsonl")
 PAST_BUGS = Path("evals/past_bugs.jsonl")  # questions that once lost a page they should find
 RESULTS = Path("evals/results/search.json")
 LIMIT = SOURCES_PER_ANSWER
-
-
-def rule_level(path: str) -> str:
-    """The level the tagging rules give a page. The level stored in the database
-    isn't trusted here, or a wrongly stored level could hide a leak."""
-    parts = path.removeprefix(PREFIX).split("/")
-    return access_level(path, parts[0] if len(parts) > 1 else "root")[0]
 
 
 def with_typo(question: str) -> str:
@@ -65,9 +58,8 @@ def main() -> None:
     searches = 0
     model = load_model()
     with connect() as conn:
-        stored = conn.execute("SELECT DISTINCT path, access_level FROM chunks").fetchall()
-        wrong_level = [path for path, level in stored if level != rule_level(path)]
-        missing = {q["page"] for q in questions} - {path for path, _ in stored}
+        stored, wrong_level, past_lock = audit(conn)
+        missing = {q["page"] for q in questions} - stored
         if missing:
             raise SystemExit(f"These test pages aren't in the database: {sorted(missing)}")
 
@@ -78,15 +70,6 @@ def main() -> None:
         if gone:
             print(f"Skipping questions whose passage was edited or removed: {gone}")
             questions = [q for q in questions if q["id"] not in gone]
-
-        # Test the second lock alone: ask for everything, with no filter at all.
-        past_lock = []
-        for role in LEVELS:
-            with reading_as(conn, role):
-                visible = [path for (path,) in conn.execute("SELECT DISTINCT path FROM chunks").fetchall()]
-            past_lock += [{"role": role, "page": p} for p in visible if rule_level(p) not in allowed_levels(role)]
-            if not visible:
-                raise SystemExit(f"The database lock hides everything from {role}. Run python -m ingest.load.")
 
         with PAST_BUGS.open(encoding="utf-8") as f:
             past_bugs = [json.loads(line) for line in f]

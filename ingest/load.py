@@ -73,6 +73,17 @@ CREATE TABLE IF NOT EXISTS words (
 )
 """
 
+# One row for each finished update, so we can tell how fresh a database is.
+UPDATES = """
+CREATE TABLE IF NOT EXISTS updates (
+    finished_at   timestamptz PRIMARY KEY DEFAULT now(),
+    source_commit text NOT NULL,
+    removed       integer NOT NULL,
+    embedded      integer NOT NULL,
+    total         integer NOT NULL
+)
+"""
+
 COLUMNS = ["chunk_id", "path", "url", "title", "heading", "access_level",
            "text", "content_hash", "source_commit", "embed_hash"]
 
@@ -84,6 +95,7 @@ def prepare_database(conn) -> None:
     conn.execute("CREATE INDEX IF NOT EXISTS chunks_keywords ON chunks USING gin (keywords)")
     conn.execute("CREATE EXTENSION IF NOT EXISTS fuzzystrmatch")
     conn.execute(WORDS)
+    conn.execute(UPDATES)
     conn.execute(LOCK_ROLE)
     for table in LOCKED:
         conn.execute(LOCK_TABLE.format(table=table))
@@ -145,8 +157,9 @@ def remove_deleted_pages(conn, paths: set[str]) -> int:
     return len(gone)
 
 
-def sync_existing(conn, chunks: dict[str, dict]) -> set[str]:
-    """Remove outdated rows and refresh access levels. Returns the IDs still up to date.
+def sync_existing(conn, chunks: dict[str, dict]) -> tuple[set[str], int]:
+    """Remove outdated rows and refresh access levels.
+    Returns the IDs still up to date, and how many rows were removed.
 
     This runs before the slow embedding step, so a deleted page or a tightened
     access level takes effect straight away.
@@ -171,14 +184,14 @@ def sync_existing(conn, chunks: dict[str, dict]) -> set[str]:
             "WHERE chunk_id = %s", changed)
     conn.commit()
     print(f"Already stored: {len(current)}. Removed: {len(outdated)}. Details updated: {len(changed)}.")
-    return current
+    return current, len(outdated)
 
 
 def main() -> None:
     chunks = read_chunks()
     with connect() as conn:
         prepare_database(conn)
-        current = sync_existing(conn, chunks)
+        current, removed = sync_existing(conn, chunks)
 
         # Similar lengths together means less padding, which is much faster.
         todo = sorted((c for k, c in chunks.items() if k not in current), key=lambda c: len(embed_text(c)))
@@ -208,6 +221,11 @@ def main() -> None:
             print(f"{level:10}{counts.get(level, 0):>8}")
         if sum(counts.values()) != len(chunks):
             raise SystemExit("The database doesn't match chunks.jsonl. Run this again.")
+
+        commit = next(iter(chunks.values()))["source_commit"]
+        conn.execute("INSERT INTO updates (source_commit, removed, embedded, total) VALUES (%s, %s, %s, %s)",
+                     (commit, removed, len(todo), len(chunks)))
+        conn.commit()
 
 
 if __name__ == "__main__":

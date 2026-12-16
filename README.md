@@ -114,6 +114,12 @@ The app runs on Render and the database on Neon, both on free plans.
 
 The public site allows 10 questions an hour per visitor and 100 a day in total, to protect the free AI allowance. The counts are kept in memory, so they reset when the app restarts.
 
+### Daily updates
+
+GitHub runs `python -m ingest.sync` against the live database once a day, so edited and deleted pages reach the demo without any manual work. It needs the Neon connection string as a repository secret named `NEON_DATABASE_URL`. Afterwards it checks every stored page's access level. If a new section has no access level, the run fails and nothing from that section is stored.
+
+`ingest.publish` refuses to run if the online database was updated more recently than the local one, so old data can't bring deleted pages back.
+
 ## What broke and how I fixed it
 
 - **Sensitive topics outside the HR section.** I first set access levels by section. Asking about talent assessment as an employee showed that engineering and product teams keep their own guides on it, and one was even tagged public. I added rules for those pages and for manager guides, which moved 31 pages to manager-only. Filtering only protects pages that are labeled correctly.
@@ -131,7 +137,7 @@ The public site allows 10 questions an hour per visitor and 100 a day in total, 
 - [x] Tests for leaks, search, answers and freshness
 - [x] One-command sync for edited and deleted pages
 - [x] Tests run on every push
-- [ ] Sync on a schedule
+- [x] Daily sync of the live database
 - [x] Keyword search alongside vector search
 - [ ] Reranking
 - [ ] Monitoring dashboard
