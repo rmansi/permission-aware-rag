@@ -1,5 +1,7 @@
 # Permission-aware RAG
 
+**[Try the live demo](https://permission-aware-rag-8usb.onrender.com)** (it sleeps when nobody is using it, so the first visit can take about a minute)
+
 A question-answering assistant over 4,000+ company handbook pages that only uses the pages each person is allowed to see, and links to its sources.
 
 Ask "How does talent assessment work?" as a member of the public and you get a two-sentence overview from a public page. Ask as a manager and you get the full process, including ratings and approvals, from manager-only pages.
@@ -128,4 +130,4 @@ The public site allows 10 questions an hour per visitor and 100 a day in total, 
 - [ ] Reranking
 - [ ] Monitoring dashboard
 - [x] Question limits and deployment files
-- [ ] Public deployment
+- [x] Public deployment

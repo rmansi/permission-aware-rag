@@ -29,6 +29,9 @@
   button { padding: 10px 20px; font: inherit; font-weight: 600; color: var(--card); background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
   button:disabled { opacity: .6; cursor: wait; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .examples { margin-top: 14px; color: var(--muted); font-size: .92rem; }
+  .examples span { display: block; margin-bottom: 2px; }
+  .examples button { display: block; padding: 5px 0; font-weight: 400; font-size: inherit; text-align: left; color: var(--accent); background: none; text-decoration: underline; }
   article { margin-top: 16px; overflow-wrap: anywhere; }
   article h2 { font-size: 1.05rem; margin: 0 0 8px; }
   .answer { white-space: pre-wrap; margin: 0; }
@@ -44,7 +47,7 @@
 <body>
 <main>
   <h1>Permission-aware handbook assistant</h1>
-  <p class="intro">Ask the same question as a different role and the answer changes, because each role can only search the pages it is allowed to see. The access levels are assigned for this demo; the GitLab handbook itself is public.</p>
+  <p class="intro">Ask the same question as a different role and the answer changes, because each role can only search the pages it is allowed to see. The access levels are assigned for this demo; the GitLab handbook itself is public. <a href="https://github.com/rmansi/permission-aware-rag" target="_blank" rel="noopener">How it works and test results</a></p>
 
   <form id="form">
     <fieldset>
@@ -56,6 +59,12 @@
     <div class="row">
       <input type="text" id="question" aria-label="Your question" placeholder="How does the talent assessment process work?" minlength="3" maxlength="1000" required>
       <button id="send">Ask</button>
+    </div>
+    <div class="examples">
+      <span>Try each of these as two different roles:</span>
+      <button type="button">How does the talent assessment process work?</button>
+      <button type="button">By what hire date is someone eligible for the merit review?</button>
+      <button type="button">How many weeks of paid parental leave does GitLab offer?</button>
     </div>
   </form>
   <div id="answers" aria-live="polite"></div>
@@ -73,6 +82,13 @@ function add(parent, tag, text, className) {
   if (className) node.className = className;
   parent.append(node);
   return node;
+}
+
+for (const example of document.querySelectorAll(".examples button")) {
+  example.addEventListener("click", () => {
+    document.getElementById("question").value = example.textContent;
+    document.getElementById("question").focus();
+  });
 }
 
 form.addEventListener("submit", async (event) => {
