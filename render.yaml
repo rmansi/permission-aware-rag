@@ -10,7 +10,8 @@ services:
     buildCommand: pip install -r requirements.txt && python -c "from common import load_model; load_model()"
     startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /
-    autoDeployTrigger: commit
+    # Only deploy when the tests in .github/workflows pass.
+    autoDeployTrigger: checksPass
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9

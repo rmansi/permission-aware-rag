@@ -1,0 +1,56 @@
+# Runs the access control and freshness tests on every push, on a temporary
+# computer with an empty database. Needs no API keys.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  access-control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: dev
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.models
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Keep the embedding model between runs
+        uses: actions/cache@v6
+        with:
+          path: .models
+          key: bge-small-en-v1.5
+
+      - run: pip install -r requirements.txt
+
+      - name: Access control
+        run: python -m evals.run_access
+
+      - name: Edits and deletions
+        run: python -m evals.run_fresh
+
+      - name: Question limits
+        run: python api/limits.py

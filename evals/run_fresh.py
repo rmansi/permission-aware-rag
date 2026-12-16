@@ -1,46 +1,16 @@
 """Test that edits, deletions and access changes really reach the search.
 Run from the project root:  python -m evals.run_fresh
 
-Builds a tiny made-up handbook in a temporary folder and a temporary database,
-then changes it step by step with the real pipeline. Your own data isn't touched.
-Uses no AI model API.
+Changes a tiny made-up handbook step by step with the real pipeline, in a
+temporary folder and database. Uses no AI model API.
 """
-import contextlib
-import io
-import os
-import sys
-import tempfile
-from pathlib import Path
-
-import psycopg
-from psycopg import conninfo
-
 import common
 from api.search import MODES, search
-from ingest import chunk, collect, load, sync, tag
+from evals.sandbox import Checks, run_sync, sandbox, write_page
+from ingest import collect, tag
 
-TEST_DB = "rag_fresh_test"
 QUESTION = "What is the yearly budget for zebra snacks?"
 SNACKS = "content/handbook/about/zebra-snacks.md"
-FILLER = " This paragraph only makes the page long enough to be collected by the pipeline."
-
-failed = []
-
-
-def check(name: str, passed: bool) -> None:
-    print(f"{'PASS' if passed else 'FAIL'}  {name}")
-    if not passed:
-        failed.append(name)
-
-
-def run_sync() -> str:
-    """Run the real update, without the download. Returns the error, if it stopped."""
-    with contextlib.redirect_stdout(io.StringIO()):
-        try:
-            sync.update_database()
-        except SystemExit as error:
-            return str(error)
-    return ""
 
 
 def found(model, role: str) -> list[dict]:
@@ -54,23 +24,16 @@ def stored_pages() -> int:
         return conn.execute("SELECT count(DISTINCT path) FROM chunks").fetchone()[0]
 
 
-def run_steps(handbook: Path) -> None:
-    def write(section: str, name: str, text: str) -> None:
-        page = handbook / "content" / "handbook" / section / f"{name}.md"
-        page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text(f"---\ntitle: {name}\n---\n\n## {name}\n\n{text}{FILLER}\n", encoding="utf-8")
-
-    model = common.load_model()
-    load.load_model = lambda: model  # load it once, not for every step
+def run_steps(model, check: Checks) -> None:
     for i in range(12):
-        write("about", f"filler-{i}", f"Page {i} is about gardening topic number {i}.")
+        write_page("about", f"filler-{i}", f"Page {i} is about gardening topic number {i}.")
 
-    write("about", "zebra-snacks", "The yearly budget for zebra snacks is 40 dollars.")
+    write_page("about", "zebra-snacks", "The yearly budget for zebra snacks is 40 dollars.")
     error = run_sync()
     results = found(model, "public")
     check("A new page can be found", not error and bool(results) and all("40 dollars" in r["text"] for r in results))
 
-    write("about", "zebra-snacks", "The yearly budget for zebra snacks is 75 dollars.")
+    write_page("about", "zebra-snacks", "The yearly budget for zebra snacks is 75 dollars.")
     run_sync()
     results = found(model, "public")
     check("An edited page shows the new text", bool(results) and all("75 dollars" in r["text"] for r in results))
@@ -85,8 +48,8 @@ def run_steps(handbook: Path) -> None:
     check("Managers can still find it", bool(found(model, "manager")))
 
     del tag.PATH_LEVELS["about/zebra-snacks"]
-    (handbook / SNACKS).unlink()
-    write("brand-new-section", "surprise", "A page in a section that has no access level yet.")
+    (collect.HANDBOOK_REPO / SNACKS).unlink()
+    write_page("brand-new-section", "surprise", "A page in a section that has no access level yet.")
     before = stored_pages()
     error = run_sync()
     check("A section with no access level stops the update", "No access level" in error)
@@ -94,7 +57,7 @@ def run_steps(handbook: Path) -> None:
           not any(found(model, role) for role in common.LEVELS) and stored_pages() == before - 1)
     check("The page with no access level was not stored", stored_pages() == 12)
 
-    for page in (handbook / "content" / "handbook").rglob("*.md"):
+    for page in collect.CONTENT_DIR.rglob("*.md"):
         if page.stem not in ("filler-0", "filler-1"):
             page.unlink()
     error = run_sync()
@@ -102,32 +65,10 @@ def run_steps(handbook: Path) -> None:
 
 
 def main() -> None:
-    admin_url = common.DATABASE_URL
-    drop = f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)"
-    with psycopg.connect(admin_url, autocommit=True) as admin:
-        admin.execute(drop)
-        admin.execute(f"CREATE DATABASE {TEST_DB}")
-
-    home = Path.cwd()
-    try:
-        with tempfile.TemporaryDirectory() as folder:
-            # Point every step at the temporary data and database.
-            common.DATABASE_URL = conninfo.make_conninfo(admin_url, dbname=TEST_DB)
-            os.chdir(folder)
-            (Path(folder) / "data").mkdir()
-            tag.SECTION_TO_LEVEL = {"about": "public"}
-            tag.PATH_LEVELS = {}
-            try:
-                run_steps(collect.HANDBOOK_REPO)
-            finally:
-                os.chdir(home)  # Windows can't delete the folder we are in
-    finally:
-        with psycopg.connect(admin_url, autocommit=True) as admin:
-            admin.execute(drop)
-
-    if failed:
-        sys.exit(f"\nFAILED: {len(failed)} check(s).")
-    print("\nAll checks passed.")
+    check = Checks()
+    with sandbox({"about": "public"}, {}) as model:
+        run_steps(model, check)
+    check.finish()
 
 
 if __name__ == "__main__":

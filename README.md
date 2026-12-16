@@ -1,5 +1,7 @@
 # Permission-aware RAG
 
+[![Tests](https://github.com/rmansi/permission-aware-rag/actions/workflows/tests.yml/badge.svg)](https://github.com/rmansi/permission-aware-rag/actions/workflows/tests.yml)
+
 **[Try the live demo](https://permission-aware-rag-8usb.onrender.com)** (it sleeps when nobody is using it, so the first visit can take about a minute)
 
 A question-answering assistant over 4,000+ company handbook pages that only uses the pages each person is allowed to see, and links to its sources.
@@ -66,6 +68,10 @@ Of the other two, one said it couldn't find the page. The other was wrong: asked
 
 Run it with `python -m evals.run_answers`. It uses your API keys.
 
+### On every push
+
+GitHub runs `python -m evals.run_access` and the freshness test on a small made-up handbook, and Render only deploys when they pass. The search filter and the database lock are each tested with the other switched off. Otherwise one could break and the other would hide it.
+
 ### Freshness
 
 `python -m evals.run_fresh` creates, edits, restricts and deletes a page in a temporary database, using the real pipeline. It checks that old text is gone, that a page made private is hidden from lower roles, that a deleted page can't be found by any role, and that a broken download doesn't wipe the database.
@@ -124,7 +130,7 @@ The public site allows 10 questions an hour per visitor and 100 a day in total, 
 
 - [x] Tests for leaks, search, answers and freshness
 - [x] One-command sync for edited and deleted pages
-- [ ] Tests run on every push
+- [x] Tests run on every push
 - [ ] Sync on a schedule
 - [x] Keyword search alongside vector search
 - [ ] Reranking
