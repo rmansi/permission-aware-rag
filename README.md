@@ -35,19 +35,19 @@ flowchart LR
 
 **Restricted results returned: 0 in 1,650 searches.** The test works out each page's level from the tagging rules instead of trusting the database. It also tries to read everything as each role with no filter, to test the database lock alone. I checked it by breaking things on purpose: with the search filters removed, the database lock still blocked every restricted page. With both locks off, restricted pages came through and the test failed.
 
-How often the page that answers the question was in the 8 chunks sent to the AI model:
+How often the exact passage that answers the question was among the 12 sent to the AI model:
 
 | Role | Vector only | Keyword only | Hybrid (used) |
 |---|---|---|---|
-| Public | 88% | 82% | 92% |
-| Employee | 84% | 82% | 90% |
-| Manager | 87% | 82% | 92% |
+| Public | 86% | 84% | 90% |
+| Employee | 80% | 84% | 91% |
+| Manager | 81% | 81% | 91% |
 
-The right page also came first a little more often than with vector search alone: 77% against 76% for managers.
+Hybrid search gets the right passage to the model more often. It doesn't put the right page first much more often: 76% for managers, the same as vector search alone.
 
-With a typo added to the longest word of each question, spelling correction raised the top-8 score from 87% to 90%, and how often the right page came first from 63% to 77%.
+With a typo added to the longest word of each question, spelling correction raised how often the right page came first from 62% to 77%, and how often the passage was found from 83% to 89%.
 
-The keyword settings and the way the two searches are combined were tuned on these same questions, so the hybrid and keyword scores may be slightly high. Only one page counts as correct per question, even when others also answer it.
+The search settings were tuned on these same questions, so the hybrid and keyword scores may be slightly high. Only one passage counts as correct per question, even when others also answer it.
 
 Run it with `python -m evals.run_search`. It needs no API key.
 
@@ -62,7 +62,7 @@ Run it with `python -m evals.run_search`. It needs no API key.
 | Made-up answers, when the handbook has no answer | 0 of 10 |
 | Answers citing a restricted page | 0 |
 
-Of the other two, one said it couldn't find the page. The other was wrong: asked whether shared accounts are allowed, it found the page on requesting one but missed the security rule against them. I corrected one reference answer after checking it against the handbook, because it left out half of what the page says.
+Of the other two, one said it couldn't find the page. The other was wrong: asked whether shared accounts are allowed, it found the page on requesting one but missed the security rule against them. I corrected one reference answer after checking it against the handbook, because it left out half of what the page says. An earlier run of this test also exposed a search problem that I then fixed, so these questions are not a fully independent check.
 
 Run it with `python -m evals.run_answers`. It uses your API keys.
 
@@ -112,8 +112,8 @@ The public site allows 10 questions an hour per visitor and 100 a day in total, 
 
 - **Sensitive topics outside the HR section.** I first set access levels by section. Asking about talent assessment as an employee showed that engineering and product teams keep their own guides on it, and one was even tagged public. I added rules for those pages and for manager guides, which moved 31 pages to manager-only. Filtering only protects pages that are labeled correctly.
 - **The AI model was sometimes overloaded.** The main model returned 503 errors at busy times, and adding a backup from the same company wasn't enough because both were sometimes busy together. The app now falls back to a model from a second company, then waits and tries again, up to three rounds. A wrong main key still fails right away.
-
-- **Hybrid search hid good pages.** My tests improved, but a simple question that used to work stopped working for employees. The best page was 1st by meaning and 72nd by keywords, and the usual way of merging rankings (RRF with k = 60) favoured pages that were average in both. I lowered k to 5, so a top rank counts for more, and limited each page to 3 of the 8 slots. The questions that failed are now tests of their own.
+- **Hybrid search hid good pages.** My test scores improved, but a simple question that used to work stopped working for employees. The best page was 1st by meaning and 72nd by keywords, and the usual way of merging rankings (RRF with k = 60) favored pages that were average in both. I lowered k so a top rank counts for more, and the questions that failed are now tests of their own.
+- **My fix broke something else.** Page-level scores went up again, but re-running the answer test showed it had dropped from 28 to 26 correct. I had also limited how many passages one page could take, which cut off the paragraph that held an answer. My search test only checked for the right page, so it missed this. I removed the limit, sent 12 passages instead of 8, and made the test check for the exact passage.
 
 ## Limits
 

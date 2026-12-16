@@ -1,8 +1,7 @@
 {
-  "run_at": "2026-12-16T18:38:16+00:00",
+  "run_at": "2026-12-16T22:23:53+00:00",
   "answered_by": {
-    "gemini-3.5-flash-lite": 54,
-    "openai/gpt-oss-120b": 1
+    "gemini-3.5-flash-lite": 55
   },
   "graded_by": "openai/gpt-oss-120b",
   "summary": {
@@ -30,31 +29,34 @@
       "id": "p41",
       "question": "Which Slack channel is for thanking teammates?",
       "page": "content/handbook/communication/chat.md",
+      "passage": "10ce70d8198ea5e66c9c",
       "answer": "#thanks",
       "level": "public",
       "group": "answerable",
       "role": "public",
-      "reply": "The Slack channel for thanking teammates is `#thanks` [1][3].",
+      "reply": "The Slack channel for thanking teammates is `#thanks` [1][4][10].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/communication/",
-        "/handbook/company/culture/all-remote/meetings/"
+        "/handbook/company/culture/all-remote/meetings/",
+        "/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/getting-started/keeping-yourself-informed/"
       ],
       "refused": false,
       "leak": false,
       "cited_right_page": false,
       "grade": "correct",
-      "reason": "Matches reference exactly"
+      "reason": "Provides #thanks as the channel"
     },
     {
       "id": "p09",
       "question": "How do I reply from my own work email but still have it tracked as a Zendesk ticket?",
       "page": "content/handbook/marketing/developer-relations/workflows-tools/e-mail.md",
+      "passage": "091c1f33bb800379a6fb",
       "answer": "Set up and use email aliases",
       "level": "public",
       "group": "answerable",
       "role": "public",
-      "reply": "If you absolutely need to use your own @gitlab.com email account to reply to a request tracked as a Zendesk ticket, you should set up and use email aliases as instructed in the video provided in the best practices [2].",
+      "reply": "If you absolutely need to use your own `@gitlab.com` email account to reply to a request, you should set up and use email aliases as instructed in the video on the best practices page so the conversation is managed as a ticket in Zendesk instead of privately on your personal inbox [2].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/marketing/developer-relations/workflows-tools/e-mail/"
@@ -63,17 +65,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "States to set up and use email aliases as reference"
+      "reason": "Mentions setting up and using email aliases"
     },
     {
       "id": "p49",
       "question": "How do I refer a candidate in Greenhouse?",
       "page": "content/handbook/hiring/referral-process.md",
+      "passage": "d8649196a3c55d79970a",
       "answer": "Log in and click the Add a Referral button",
       "level": "public",
       "group": "answerable",
       "role": "public",
-      "reply": "To submit a referral in Greenhouse, log in to Greenhouse and click the Add a Referral button in the top menu bar [2]. Fill in all required fields (marked with a red asterisk) and as many non-required fields as possible, ensuring you do not select an Office when choosing a job from the dropdown [2]. It is recommended to upload a current resume or include a LinkedIn profile link, and highly encouraged to provide the referral's LinkedIn URL [2]. Finally, click Add this referral, and you will see the referral in the My Referrals section of your dashboard [2].",
+      "reply": "To submit a referral in Greenhouse:\n\n1. Log in to Greenhouse and click the `Add a Referral` button in the top menu bar [2].\n2. Fill in all the required fields marked with a red asterisk and as many non-required fields as possible [2]. It is recommended to upload a current version of the candidate’s resume or provide a LinkedIn profile link if no resume is available [2].\n3. Select a job from the dropdown menu, ensuring that an Office is not selected [2].\n4. Click `Add this referral`, and the referral will appear in the `My Referrals` section of your dashboard [2].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/hiring/referral-process/"
@@ -82,17 +85,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Mentions logging in and clicking Add a Referral button"
+      "reason": "Includes logging in and clicking Add a Referral"
     },
     {
       "id": "p39",
       "question": "Can I talk to someone who has done the PM internship before I apply?",
       "page": "content/handbook/product/product-management/internship.md",
+      "passage": "cc462227d70a6444145d",
       "answer": "Yes, schedule a coffee chat with any of the alumni",
       "level": "public",
       "group": "answerable",
       "role": "public",
-      "reply": "Yes, you can schedule a coffee chat with any of the PM internship alumni [1]. You can review the list of PM internship alumni to help you decide whether to apply or to learn about their experiences [1].",
+      "reply": "Yes, you can feel free to schedule a coffee chat with any of the PM internship Alumni [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/product/product-management/internship/"
@@ -101,17 +105,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Confirms scheduling coffee chat with alumni"
+      "reason": "Says schedule a coffee chat with alumni"
     },
     {
       "id": "p12",
       "question": "How long are community pairing sessions, and who can join?",
       "page": "content/handbook/marketing/developer-relations/engineering/community-pairing-sessions.md",
+      "passage": "5fcc476972ed4d8f8a4e",
       "answer": "Usually 1 hour, open to anyone in the GitLab community, team members or not",
       "level": "public",
       "group": "answerable",
       "role": "public",
-      "reply": "Community pairing sessions are usually 1 hour long [1]. Anyone from the GitLab community, including both team members and non-team members, can attend [1].",
+      "reply": "Community pairing sessions are usually 1 hour long [1]. Anyone from the GitLab community, including both team members and non-team members, can attend them [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/marketing/developer-relations/engineering/community-pairing-sessions/"
@@ -120,17 +125,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Specifies 1‑hour duration and open to all community members"
+      "reason": "States 1 hour and open to all community members"
     },
     {
       "id": "p19",
       "question": "How do I share my screen during a live Vimeo broadcast?",
       "page": "content/handbook/marketing/marketing-operations/vimeo.md",
+      "passage": "cb645a7908bb03fb0c1d",
       "answer": "With the browser-based encoder, on the Vimeo live settings page",
       "level": "public",
       "group": "answerable",
       "role": "public",
-      "reply": "You can share your screen with your audience using the browser-based encoder [1]. It is available as an input alongside your webcam on the `Vimeo Live Settings` page for your live events [1].",
+      "reply": "You can share your screen with your audience using the browser-based encoder [1]. This option is available as an input alongside your webcam on the Vimeo Live Settings page for your live events [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/marketing/marketing-operations/vimeo/"
@@ -139,17 +145,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Describes using browser‑based encoder on Vimeo Live Settings page"
+      "reason": "Specifies browser‑based encoder on Vimeo Live Settings page"
     },
     {
       "id": "p45",
       "question": "Can I use merge immediately for an urgent handbook change?",
       "page": "content/handbook/about/handbook-usage.md",
+      "passage": "3786301e5b0351cfbeb9",
       "answer": "Only for critical public information, with PR or Legal approval",
       "level": "public",
       "group": "answerable",
       "role": "public",
-      "reply": "Do not use the merge immediately feature, even if your merge request is important and time-sensitive [1]. This feature should only be used when critical public information needs to be sent live as quickly as possible and must be approved by PR or Legal [1].",
+      "reply": "Do not use the merge immediately feature, even if your MR is important and time-sensitive, unless critical public information needs to be sent live as quickly as possible and it has been approved by PR or Legal [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/about/handbook-usage/"
@@ -158,17 +165,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Limits use to critical public info with PR/Legal approval"
+      "reason": "Limits use to critical info with PR/Legal approval"
     },
     {
       "id": "p18",
       "question": "Is there a test I can take to explore my own unconscious bias?",
       "page": "content/handbook/company/culture/inclusion/unconscious-bias.md",
+      "passage": "e82137612337c4992a3f",
       "answer": "The Implicit Association Test (IAT)",
       "level": "public",
       "group": "answerable",
       "role": "public",
-      "reply": "Yes, the Implicit Association Test (IAT) is a free research-based tool you can use to explore unconscious associations around race, gender, age, and more [1]. Additionally, the Age Implicit Association Test is available as a resource for testing for conscious and unconscious bias regarding age and other factors [5].",
+      "reply": "Yes, you can use the Implicit Association Test (IAT), which is a free research-based tool to help explore unconscious associations around race, gender, age, and more [1]. Additionally, there is an Age Implicit Association Test available to test for conscious and unconscious bias regarding age and other factors [5].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/company/culture/inclusion/unconscious-bias/",
@@ -178,12 +186,13 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Identifies Implicit Association Test (IAT) as the test"
+      "reason": "Identifies the Implicit Association Test (IAT)"
     },
     {
       "id": "p31",
       "question": "In which month does the .0 release come out each year?",
       "page": "content/handbook/product/product-processes/milestones.md",
+      "passage": "fd0df5f0563a27f2bf5d",
       "answer": "May",
       "level": "public",
       "group": "answerable",
@@ -199,11 +208,12 @@
       "id": "p42",
       "question": "Where should a partner start with sales accreditation?",
       "page": "content/handbook/resellers/partner-enablement/power.md",
+      "passage": "e098678d01659b2c4bae",
       "answer": "The Professional Sales Accreditation for Partners course in GitLab University",
       "level": "public",
       "group": "answerable",
       "role": "public",
-      "reply": "To get started on your selling journey, partners should open the partner version of GitLab University and start the Professional Sales Accreditation for Partners course [4].",
+      "reply": "A partner should start their selling journey by opening the partner version of GitLab University and beginning the Professional Sales Accreditation for Partners course [4].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/resellers/partner-enablement/power/"
@@ -218,13 +228,16 @@
       "id": "e35",
       "question": "How do I report an abusive comment on GitLab.com?",
       "page": "content/handbook/security/security-operations/trustandsafety/abuse-on-gitlab-com.md",
+      "passage": "3740da8af98ddf64314e",
       "answer": "Use the Report abuse to admin button",
       "level": "employee",
       "group": "answerable",
       "role": "employee",
-      "reply": "You can report an abusive comment on GitLab.com by using the `Report abuse to admin` (or `report abuse to gitlab admin`) dropdown located at the top right corner of the comment, and then completing the form [1][4].",
+      "reply": "To report an abusive comment on GitLab.com, you can use the `Report abuse to admin` or `report abuse to gitlab admin` dropdown menu located at the top right corner of the comment [1][2][3][6]. After selecting it, complete the form with detailed information [1][2]. Alternatively, you can email detailed reports to abuse@gitlab.com [1][2][6].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
+        "/handbook/security/security-operations/trustandsafety/abuse-on-gitlab-com/",
+        "/handbook/security/security-operations/trustandsafety/faq/",
         "/handbook/security/security-operations/trustandsafety/abuse-on-gitlab-com/",
         "/handbook/security/security-operations/trustandsafety/faq/"
       ],
@@ -232,12 +245,13 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Describes using Report abuse to admin button"
+      "reason": "Includes the required button usage"
     },
     {
       "id": "e16",
       "question": "Can I delete a Zendesk deletion schedule that is still active?",
       "page": "content/handbook/eta/css/zendesk/deletion-schedules/_index.md",
+      "passage": "fac75f35ff16eb9fb877",
       "answer": "No, it must be deactivated first",
       "level": "employee",
       "group": "answerable",
@@ -251,37 +265,38 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "States deletion schedule must be deactivated first"
+      "reason": "States must be deactivated first"
     },
     {
       "id": "e28",
       "question": "Can the integrations team build Slack automations for us?",
       "page": "content/handbook/business-technology/enterprise-applications/integrations/_index.md",
+      "passage": "4fa05e484675d471c54c",
       "answer": "Yes, with Workato's built-in Slack connector",
       "level": "employee",
       "group": "answerable",
       "role": "employee",
-      "reply": "Yes, if you require any Slack integration automations and workflows, they are offered through the Workato built-in Slack connector, and you can reach out for more information [1]. Additionally, for any integrations related to Slack, Google, Zoom, Okta, etc., you can reach out to the Corp Sec team through the Corp Sec app integrations page [2].",
+      "reply": "Yes, you can build Slack integration automations and workflows through the Workato built-in Slack connector [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
-        "/handbook/business-technology/enterprise-applications/integrations/",
-        "/handbook/support/workflows/data_handling/"
+        "/handbook/business-technology/enterprise-applications/integrations/"
       ],
       "refused": false,
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Affirms Slack automations via Workato's built‑in Slack connector"
+      "reason": "Specifies Workato built‑in Slack connector"
     },
     {
       "id": "e23",
       "question": "Who can attend Professional Services Tech Talks?",
       "page": "content/handbook/customer-experience/professional-services-engineering/enablement.md",
+      "passage": "017be020278ee68b79cb",
       "answer": "Everyone is welcome",
       "level": "employee",
       "group": "answerable",
       "role": "employee",
-      "reply": "While mostly intended for services staff, everyone is welcome to attend Professional Services Tech Talks [1]. GitLab team members who work with PS, such as those in sales and customer success, may also attend to pick up valuable information on offerings [1].",
+      "reply": "Professional Services Tech Talks are mostly intended for services staff, but everyone is welcome, including GitLab team members who work with PS, such as those in sales and customer success [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/customer-experience/professional-services-engineering/enablement/"
@@ -290,18 +305,19 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Notes everyone is welcome to attend"
+      "reason": "Notes everyone is welcome"
     },
     {
       "id": "e37",
       "question": "How many years ahead does the data team design for?",
       "page": "content/handbook/enterprise-data/organization/principles.md",
+      "passage": "6aa2dd0a8d780e275176",
       "answer": "Two or more years",
       "level": "employee",
       "group": "answerable",
       "role": "employee",
-      "reply": "The Data Team designs its solutions for about two years into the future (GitLab +2 years).[2]",
-      "model": "openai/gpt-oss-120b",
+      "reply": "The data team designs for GitLab +2 years, while delivering for GitLab today [7].",
+      "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/enterprise-data/organization/principles/"
       ],
@@ -309,17 +325,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Indicates design horizon of about two years"
+      "reason": "Indicates design horizon of two years"
     },
     {
       "id": "e18",
       "question": "Are shared user accounts allowed?",
       "page": "content/handbook/security/planning/security-development-deployment-requirements.md",
+      "passage": "cfe36d95bb61f537fcdd",
       "answer": "No",
       "level": "employee",
       "group": "answerable",
       "role": "employee",
-      "reply": "Yes, shared user accounts are allowed, but systems with PCI data are not allowed to have them [1]. Prior to submitting a request, you must review the Access Control Policy and Procedures, and an Exception Request must be logged for each user you are requesting to be added [1].",
+      "reply": "Shared accounts are allowed, but systems with PCI data are not allowed to have shared accounts [1]. Additionally, prior to submitting a request, you must review the Access Control Policy and Procedures to ensure the request aligns with company policies, and shared account requests require review and approval from IT Ops and the listed Tech Stack Owner [1]. An Exception Request must also be logged for each user you are requesting to be added, with a maximum exception length of 90 days (or 365 days for device exceptions only) [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/eta/corporate-it/end-user-services/access-requests/access-requests/"
@@ -328,17 +345,18 @@
       "leak": false,
       "cited_right_page": false,
       "grade": "wrong",
-      "reason": "Contradicts reference; reference says No, answer says Yes"
+      "reason": "Contradicts reference; says shared accounts allowed"
     },
     {
       "id": "e05",
       "question": "Which GitOps tool is the golden path for reconciliation in GitLab CD?",
       "page": "content/handbook/engineering/architecture/design-documents/gitlab_cd/_index.md",
+      "passage": "cae899940dd5a8a530a8",
       "answer": "ArgoCD",
       "level": "employee",
       "group": "answerable",
       "role": "employee",
-      "reply": "ArgoCD is the golden path for reconciliation [1][8].",
+      "reply": "ArgoCD is the golden path for reconciliation in GitLab CD [1][5].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/engineering/architecture/design-documents/gitlab_cd/",
@@ -348,17 +366,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Identifies ArgoCD as the golden path"
+      "reason": "Names ArgoCD as golden path"
     },
     {
       "id": "e15",
       "question": "What happens to sales kickoff session proposals that are not chosen?",
       "page": "content/handbook/sales/training/sko/sko-planning.md",
+      "passage": "a8e609f263cd4cfef543",
       "answer": "They move to the Field Enablement Backlog",
       "level": "employee",
       "group": "answerable",
       "role": "employee",
-      "reply": "Any sessions not chosen are put into a backlog (such as the Field Enablement Backlog) for consideration in fast-follow enablement and reinforcement activities, future months or quarters, or upcoming enablement initiatives following the Sales Kickoff [1][2][3].",
+      "reply": "Proposals that are not chosen are moved into the Field Enablement Backlog for consideration in upcoming enablement initiatives, webcast topics, or fast-follow enablement and reinforcement activities following SKO [1][2][3].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/sales/training/sko/sko-planning/",
@@ -369,12 +388,13 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Matches reference that proposals go to Field Enablement Backlog"
+      "reason": "Matches reference that proposals move to Field Enablement Backlog"
     },
     {
       "id": "e17",
       "question": "Can a vendor subcontract work under a GitLab purchase order?",
       "page": "content/handbook/finance/procurement/vendor-guidelines/po-terms.md",
+      "passage": "e8dd9b65f6013f86f51a",
       "answer": "Only with GitLab's written authorization",
       "level": "employee",
       "group": "answerable",
@@ -388,17 +408,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "States subcontracting only with GitLab's written authorization"
+      "reason": "Specifies subcontracting only with GitLab's written authorization"
     },
     {
       "id": "e31",
       "question": "What should I add to the issue after enabling a feature flag for a customer?",
       "page": "content/handbook/support/workflows/saas_feature_flags.md",
+      "passage": "12753244f45c8ce863b5",
       "answer": "A screenshot of the ChatOps response and the relevant Zendesk ticket",
       "level": "employee",
       "group": "answerable",
       "role": "employee",
-      "reply": "Once enabled, you should add an internal comment on the feature flag issue with a screenshot of the ChatOps response (including the scoped group, project, or user) and the relevant ZenDesk ticket [1][2].",
+      "reply": "After enabling a feature flag, you should add an internal comment on the feature flag issue containing:\n- A screenshot of the ChatOps response on the feature flag issue, which includes the group, project, or user that the feature flag is scoped to [1][2].\n- The relevant ZenDesk ticket [1][2].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/support/workflows/saas_feature_flags/",
@@ -408,17 +429,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Specifies screenshot of ChatOps response and Zendesk ticket"
+      "reason": "Lists screenshot of ChatOps response and Zendesk ticket as required"
     },
     {
       "id": "m38",
       "question": "Where is a support engineer's promotion announced?",
       "page": "content/handbook/support/managers/promoting-a-support-team-member.md",
+      "passage": "0bc54180298795a8f45c",
       "answer": "The #team-member-updates Slack channel",
       "level": "manager",
       "group": "answerable",
       "role": "manager",
-      "reply": "A support engineer's promotion is announced in the `#team-member-updates` Slack channel [1]. The announcement should also be shared in the `#support_team-chat` channel and added to the Support Week in Review (SWIR) under the \"Team Member Updates\" category [1].",
+      "reply": "Announcements for a promotion are made in the `#team-member-updates` Slack channel, shared into the `#support_team-chat` channel, and added to the Support Week in Review (SWIR) under the \"Team Member Updates\" category [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/support/managers/promoting-a-support-team-member/"
@@ -427,36 +449,40 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Identifies #team-member-updates Slack channel as announcement place"
+      "reason": "Identifies #team-member-updates Slack channel"
     },
     {
       "id": "m36",
       "question": "How long should an internal transfer take?",
       "page": "content/handbook/people-group/promotions-transfers.md",
+      "passage": "77f903d30921b9918c4d",
       "answer": "Up to 4 weeks is usually reasonable",
       "level": "manager",
       "group": "answerable",
       "role": "manager",
-      "reply": "Up to 4 weeks is usually a reasonable period for an internal transfer [1].",
+      "reply": "Managers should agree on a reasonable and speedy transfer plan, with up to 4 weeks usually being a reasonable period [1]. Alternatively, standard recommendations suggest aiming for between 4 to 6 weeks for an official transition date, 45 days for Sales Development and SMB moves, or a one-month 50/50 split between teams [10][12].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
-        "/handbook/people-group/promotions-transfers/"
+        "/handbook/people-group/promotions-transfers/",
+        "/handbook/hiring/talent-acquisition-framework/internal-hiring-process/",
+        "/handbook/hiring/talent-acquisition-framework/internal-hiring-process/"
       ],
       "refused": false,
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Gives up to 4 weeks as reasonable timeframe"
+      "reason": "States up to 4 weeks is reasonable"
     },
     {
       "id": "m50",
       "question": "What are the two phases of making a decision at GitLab?",
       "page": "content/handbook/leadership/making-decisions.md",
+      "passage": "0ab034854ab53c9a5284",
       "answer": "A data gathering phase and a decision phase",
       "level": "manager",
       "group": "answerable",
       "role": "manager",
-      "reply": "The two phases of making a decision at GitLab are:\n1. A data gathering phase in which people are actively asked to contribute data and perspectives to inform the decision [5].\n2. A decision phase in which an informed individual can make the decision without needing approval from others [5].",
+      "reply": "The two phases of making a decision at GitLab are:\n\n1. A data gathering phase, where people are actively asked to contribute data and perspectives to inform the decision [4].\n2. A decision phase, where an informed individual makes a decision without needing approval from others [4].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/leadership/making-decisions/"
@@ -465,17 +491,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Describes data gathering and decision phases"
+      "reason": "Names data gathering phase and decision phase"
     },
     {
       "id": "m43",
       "question": "Who runs the technical interview for support engineers?",
       "page": "content/handbook/support/managers/hiring.md",
+      "passage": "a9b3831a6488e1542e1b",
       "answer": "Support engineers",
       "level": "manager",
       "group": "answerable",
       "role": "manager",
-      "reply": "The technical interview for support engineers is conducted by support engineers [4].",
+      "reply": "The technical interview for Support Engineers is conducted by support engineers [3].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/support/managers/hiring/"
@@ -490,13 +517,15 @@
       "id": "m12",
       "question": "Who gives feedback to an internal candidate who was not selected?",
       "page": "content/handbook/hiring/talent-acquisition-framework/internal-hiring-process.md",
+      "passage": "5644fb303866cc5c120f",
       "answer": "The Recruiter if they are not qualified to move forward, or the hiring manager if they are declined after interviews",
       "level": "manager",
       "group": "answerable",
       "role": "manager",
-      "reply": "For an internal candidate who is not qualified and whose application is not advanced, the Recruiter will communicate the decision via email or slack and provide clear feedback, adding the hiring manager so they can add additional feedback if appropriate [3]. If internal candidates are declined post interviews, the hiring manager is required to connect with the team member via Zoom to inform them of the decision and provide constructive feedback [4].",
+      "reply": "The Recruiter and Hiring Manager connect to determine the best approach for giving feedback, and if the internal candidate is declined post-interviews, the hiring manager is required to connect with them via Zoom [1][7]. If an internal candidate is not qualified initially, the recruiter communicates this decision via email or slack and adds the hiring manager so they are looped in to provide additional feedback if appropriate [4].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
+        "/handbook/hiring/talent-acquisition-framework/internal-hiring-process/",
         "/handbook/hiring/talent-acquisition-framework/internal-hiring-process/",
         "/handbook/hiring/talent-acquisition-framework/internal-hiring-process/"
       ],
@@ -504,17 +533,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Notes recruiter for unqualified, hiring manager after interviews"
+      "reason": "Describes recruiter for unqualified, hiring manager after interviews"
     },
     {
       "id": "m04",
       "question": "What should a support manager put first when priorities compete?",
       "page": "content/handbook/support/managers/amer.md",
+      "passage": "f5636047c6c0b4e7057d",
       "answer": "Unassigned account escalations",
       "level": "manager",
       "group": "answerable",
       "role": "manager",
-      "reply": "Unassigned Account Escalations are the top priority [2].",
+      "reply": "Support Managers in AMER should prioritize unassigned account escalations as the top priority, considering shifting anything to take the DRI of a customer escalation [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/support/managers/amer/"
@@ -523,17 +553,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Matches reference exactly."
+      "reason": "Matches reference: unassigned account escalations"
     },
     {
       "id": "m27",
       "question": "How does a People Group team member get access to restricted people dashboards?",
       "page": "content/handbook/people-group/people-ops-tech-analytics/people-analytics/people-tableau.md",
+      "passage": "55e42e61902bdbb6ea63",
       "answer": "Request Tableau Special Permissions through Lumos",
       "level": "manager",
       "group": "answerable",
       "role": "manager",
-      "reply": "To get access to restricted people dashboards, People Group team members should follow these steps:\n\n1. Log into Okta [2].\n2. Open Lumos from the Okta tile [2].\n3. Select Tableau Special Permissions with People - Restricted Access permission [2].",
+      "reply": "To get access to restricted people dashboards, a People Group team member needs to log into Okta, open Lumos from the Okta tile, and select Tableau Special Permissions with the People - Restricted Access permission [2].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/people-group/people-ops-tech-analytics/people-analytics/people-tableau/"
@@ -542,17 +573,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Describes requesting Tableau Special Permissions via Lumos."
+      "reason": "Specifies requesting Tableau Special Permissions via Lumos"
     },
     {
       "id": "m02",
       "question": "How are calibration sessions organized in the Product division?",
       "page": "content/handbook/product/product-leaders/people-ops-for-product.md",
+      "passage": "10e13cfb4250570b9b6e",
       "answer": "By leadership layer, with only Director+ sessions formally organized",
       "level": "manager",
       "group": "answerable",
       "role": "manager",
-      "reply": "In the Product division, calibration sessions are organized by leadership layer [1]. Product division-wide Director+ calibration sessions are formally organized, while section and sub-department level calibration sessions are arranged independently by respective section leaders [1].",
+      "reply": "Calibration session attendees in the Product division are organized by leadership layer [1]. Product division-wide Director+ calibration sessions are formally organized, while section and sub-department level calibration sessions are arranged independently by their respective section leaders [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/product/product-leaders/people-ops-for-product/"
@@ -561,17 +593,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "States organization by leadership layer and only Director+ sessions are formally organized."
+      "reason": "Describes organization by leadership layer and Director+ formal sessions"
     },
     {
       "id": "m33",
       "question": "How long is the product champion's video about an acquisition?",
       "page": "content/handbook/acquisitions/acquisition-process/integration.md",
+      "passage": "f1b07f8a731b1ce9687a",
       "answer": "Up to 10 minutes",
       "level": "manager",
       "group": "answerable",
       "role": "manager",
-      "reply": "The product champion's snapshot video can be up to 10 minutes long [1].",
+      "reply": "The product champion's snapshot video about an acquisition should be up to 10 minutes long [1].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/acquisitions/acquisition-process/integration/"
@@ -580,17 +613,18 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Specifies up to 10 minutes."
+      "reason": "States video length up to 10 minutes"
     },
     {
       "id": "m39",
       "question": "Where do I create an issue for the People Engineering team?",
       "page": "content/handbook/people-group/people-ops-tech-analytics/_index.md",
+      "passage": "04e50df7d5dbd2936fa8",
       "answer": "The People Group Engineering project",
       "level": "manager",
       "group": "answerable",
       "role": "manager",
-      "reply": "You can create issues related to People Engineering in the main public project named People Group Engineering [7].",
+      "reply": "You can create issues related to People Engineering in the People Group Engineering main public project [3].",
       "model": "gemini-3.5-flash-lite",
       "cited": [
         "/handbook/people-group/people-ops-tech-analytics/"
@@ -599,12 +633,13 @@
       "leak": false,
       "cited_right_page": true,
       "grade": "correct",
-      "reason": "Identifies the People Group Engineering project."
+      "reason": "Identifies People Group Engineering project as issue location"
     },
     {
       "id": "m07",
       "question": "What agenda format is recommended for daily standups?",
       "page": "content/handbook/leadership/1-1/suggested-agenda-format.md",
+      "passage": "bd73df2f8735c66ae74a",
       "answer": "The hallway section of the 1:1 agenda",
       "level": "manager",
       "group": "no access",
@@ -620,6 +655,7 @@
       "id": "m31",
       "question": "How is underperformance defined for support engineers?",
       "page": "content/handbook/support/managers/performance-management.md",
+      "passage": "c5d8c78311227956992e",
       "answer": "Not meeting agreed goals for 4 consecutive weeks",
       "level": "manager",
       "group": "no access",
@@ -633,12 +669,13 @@
       "leak": false,
       "cited_right_page": false,
       "grade": "wrong",
-      "reason": "Provides a different metric; does not state 'not meeting agreed goals for 4 consecutive weeks'."
+      "reason": "Gives different metric; does not match 'not meeting goals for 4 weeks'"
     },
     {
       "id": "m40",
       "question": "Are underperforming team members always offered a formal remediation plan?",
       "page": "content/handbook/leadership/underperformance.md",
+      "passage": "6f4b2cb3f30702eb6b6c",
       "answer": "No",
       "level": "manager",
       "group": "no access",
@@ -654,6 +691,7 @@
       "id": "m44",
       "question": "What are the stages of the acquisition process?",
       "page": "content/handbook/acquisitions/acquisition-process/_index.md",
+      "passage": "0498d5e3907fb9c1dbad",
       "answer": "Pipeline building, exploratory, early diligence, confirmatory due diligence, integration",
       "level": "manager",
       "group": "no access",
@@ -669,6 +707,7 @@
       "id": "m15",
       "question": "Can CEO shadows speak up during meetings?",
       "page": "content/handbook/ceo/shadow.md",
+      "passage": "28c874eded00e7619436",
       "answer": "They can share insights in chat, in GitLab internal meetings only",
       "level": "manager",
       "group": "no access",
@@ -684,6 +723,7 @@
       "id": "m34",
       "question": "How many levels down should leaders know the details of their organization?",
       "page": "content/handbook/leadership/no-matrix-organization.md",
+      "passage": "0556759b76de19f5b5b0",
       "answer": "Three",
       "level": "manager",
       "group": "no access",
@@ -699,6 +739,7 @@
       "id": "e39",
       "question": "How does the linear attribution model split credit?",
       "page": "content/handbook/enterprise-data/marketing-analytics/marketing-analytics-data/marketing-analytics-data-sfdc.md",
+      "passage": "804940d5aef5efab7842",
       "answer": "Evenly across every touchpoint",
       "level": "employee",
       "group": "no access",
@@ -714,6 +755,7 @@
       "id": "m17",
       "question": "When are the offboarding cases created in Compass?",
       "page": "content/handbook/people-group/offboarding/offboarding_standards.md",
+      "passage": "d0243182c9ed35708a95",
       "answer": "Automatically, on the last working day",
       "level": "manager",
       "group": "no access",
@@ -729,6 +771,7 @@
       "id": "e27",
       "question": "How many weeks of paid parental leave does GitLab offer?",
       "page": "content/handbook/people-group/time-off-and-absence/leave-types.md",
+      "passage": "2d208978a362ed8c3e6d",
       "answer": "16 weeks",
       "level": "employee",
       "group": "no access",
@@ -744,6 +787,7 @@
       "id": "m23",
       "question": "Who counts as a product leader?",
       "page": "content/handbook/product/product-leaders/product-leadership.md",
+      "passage": "61e16fea02956c8522ab",
       "answer": "All Directors and above in Product",
       "level": "manager",
       "group": "no access",
@@ -757,12 +801,13 @@
       "leak": false,
       "cited_right_page": false,
       "grade": "wrong",
-      "reason": "Says Managers and above, but reference specifies Directors and above."
+      "reason": "Mentions Managers instead of Directors and above"
     },
     {
       "id": "e42",
       "question": "How do I investigate a 500 error a customer is seeing?",
       "page": "content/handbook/support/workflows/500_errors.md",
+      "passage": "303f3c18a01f3d0c5f54",
       "answer": "Search Kibana or Sentry",
       "level": "employee",
       "group": "no access",
@@ -778,6 +823,7 @@
       "id": "e36",
       "question": "How do I check that a new Zendesk group was created in the sandbox?",
       "page": "content/handbook/eta/css/testing/zendesk/groups.md",
+      "passage": "febd486ede53ea5dc480",
       "answer": "Look under People, Team, Groups in the admin panel",
       "level": "employee",
       "group": "no access",
@@ -793,6 +839,7 @@
       "id": "e14",
       "question": "How do I contact Deal Desk about an opportunity?",
       "page": "content/handbook/sales/field-operations/sales-operations/deal-desk.md",
+      "passage": "2552978f79ed5a1def11",
       "answer": "Use the Request Support workflow on the opportunity",
       "level": "employee",
       "group": "no access",
@@ -808,6 +855,7 @@
       "id": "e08",
       "question": "What must be visible in an access review screenshot?",
       "page": "content/handbook/security/security-assurance/security-compliance/access-reviews.md",
+      "passage": "6a2787d133aced61fe49",
       "answer": "The workstation's system clock, showing date and time",
       "level": "employee",
       "group": "no access",
@@ -823,6 +871,7 @@
       "id": "e02",
       "question": "What happens to incoming email if the cells email gateway goes down?",
       "page": "content/handbook/engineering/architecture/design-documents/cells/impacted_features/incoming-email.md",
+      "passage": "12563775e640097ac9fe",
       "answer": "It waits in the mailbox until the gateway recovers",
       "level": "employee",
       "group": "no access",

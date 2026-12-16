@@ -10,14 +10,14 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from api.search import DEFAULT_MODE, MODES, search
+from api.search import DEFAULT_MODE, MODES, SOURCES_PER_ANSWER, search
 from common import EMBED_MODEL, LEVELS, allowed_levels, connect, load_model, reading_as
 from ingest.tag import PREFIX, access_level
 
 QUESTIONS = Path("evals/questions.jsonl")
 PAST_BUGS = Path("evals/past_bugs.jsonl")  # questions that once lost a page they should find
 RESULTS = Path("evals/results/search.json")
-LIMIT = 8  # the number of chunks the app sends to the AI model
+LIMIT = SOURCES_PER_ANSWER
 
 
 def rule_level(path: str) -> str:
@@ -34,13 +34,22 @@ def with_typo(question: str) -> str:
     return question.replace(word, word[:middle] + word[middle + 1:], 1)
 
 
-def scores(found: list) -> dict:
-    n = len(found)
+def find(results: list[dict], q: dict) -> tuple[int | None, bool]:
+    """Returns (the right page's position or None, whether the exact passage was found)."""
+    paths = [r["path"] for r in results]
+    rank = paths.index(q["page"]) + 1 if q["page"] in paths else None
+    return rank, q["passage"] in [r["chunk_id"] for r in results]
+
+
+def scores(results: list[tuple[int | None, bool]]) -> dict:
+    n = len(results)
+    found = [rank for rank, _ in results]
     return {
         "questions": n,
         "top_1": sum(r == 1 for r in found) / n,
         "top_5": sum(r is not None and r <= 5 for r in found) / n,
         f"top_{LIMIT}": sum(r is not None for r in found) / n,
+        "passage": sum(passage for _, passage in results) / n,
         "mrr": sum(1 / r for r in found if r) / n,
     }
 
@@ -50,7 +59,7 @@ def main() -> None:
         questions = [json.loads(line) for line in f]
 
     leaks, misses = [], []
-    # The right page's position for each search, or None if it wasn't found.
+    # What find() returned for each search.
     ranks = {mode: {role: [] for role in LEVELS} for mode in MODES}
     typo_ranks = {False: [], True: []}  # without and with spelling correction
     searches = 0
@@ -61,6 +70,14 @@ def main() -> None:
         missing = {q["page"] for q in questions} - {path for path, _ in stored}
         if missing:
             raise SystemExit(f"These test pages aren't in the database: {sorted(missing)}")
+
+        # Passages disappear when the handbook is edited. Without this check, they
+        # would look like search failures.
+        chunk_ids = {i for (i,) in conn.execute("SELECT chunk_id FROM chunks").fetchall()}
+        gone = [q["id"] for q in questions if q["passage"] not in chunk_ids]
+        if gone:
+            print(f"Skipping questions whose passage was edited or removed: {gone}")
+            questions = [q for q in questions if q["id"] not in gone]
 
         # Test the second lock alone: ask for everything, with no filter at all.
         past_lock = []
@@ -84,16 +101,17 @@ def main() -> None:
             for mode in MODES:
                 for role in LEVELS:
                     allowed = allowed_levels(role)
-                    paths = [r["path"] for r in search(conn, model, q["question"], role, LIMIT, mode)]
+                    found = search(conn, model, q["question"], role, LIMIT, mode)
+                    paths = [r["path"] for r in found]
                     searches += 1
                     leaks += [{"id": q["id"], "mode": mode, "role": role, "page": p}
                               for p in paths if rule_level(p) not in allowed]
                     if rule_level(q["page"]) in allowed:
-                        rank = paths.index(q["page"]) + 1 if q["page"] in paths else None
-                        ranks[mode][role].append(rank)
-                        if rank is None and mode == DEFAULT_MODE:
+                        rank, passage = find(found, q)
+                        ranks[mode][role].append((rank, passage))
+                        if not passage and mode == DEFAULT_MODE:
                             misses.append({"id": q["id"], "role": role, "question": q["question"],
-                                           "expected": q["page"], "got": list(dict.fromkeys(paths))})
+                                           "expected": q["page"], "found_page": rank is not None, "got": list(dict.fromkeys(paths))})
 
             # The same question with a typo, asked by the lowest role that can see the page.
             role = rule_level(q["page"])
@@ -103,7 +121,7 @@ def main() -> None:
                 searches += 1
                 leaks += [{"id": q["id"], "mode": "typo", "role": role, "page": p}
                           for p in paths if rule_level(p) not in allowed_levels(role)]
-                typo_ranks[spelling].append(paths.index(q["page"]) + 1 if q["page"] in paths else None)
+                typo_ranks[spelling].append(find(found, q))
 
     results = {
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -125,17 +143,18 @@ def main() -> None:
     print(f"Restricted results returned: {len(leaks)}")
     print(f"Pages stored with the wrong level: {len(wrong_level)} of {len(stored)}")
     print(f"Restricted pages visible past the database lock: {len(past_lock)}\n")
-    print(f"{'search':10}{'role':10}{'questions':>10}{'top 1':>8}{'top 5':>8}{f'top {LIMIT}':>8}{'MRR':>8}")
+    print(f"{'search':10}{'role':10}{'questions':>10}{'top 1':>8}{'top 5':>8}{f'top {LIMIT}':>8}{'passage':>9}{'MRR':>8}")
     for mode in MODES:
         for role in LEVELS:
             s = results["scores"][mode][role]
             print(f"{mode:10}{role:10}{s['questions']:>10}{s['top_1']:>8.0%}{s['top_5']:>8.0%}"
-                  f"{s[f'top_{LIMIT}']:>8.0%}{s['mrr']:>8.2f}")
+                  f"{s[f'top_{LIMIT}']:>8.0%}{s['passage']:>9.0%}{s['mrr']:>8.2f}")
         print()
+    print(f"Top 1, 5 and {LIMIT}: the right page was found. Passage: the exact passage was in the top {LIMIT}.\n")
     print("The same questions with a typo in the longest word:")
     for label, s in results["typo_scores"].items():
         print(f"{label:20}{s['questions']:>10}{s['top_1']:>8.0%}{s['top_5']:>8.0%}"
-              f"{s[f'top_{LIMIT}']:>8.0%}{s['mrr']:>8.2f}")
+              f"{s[f'top_{LIMIT}']:>8.0%}{s['passage']:>9.0%}{s['mrr']:>8.2f}")
     print()
     print(f"Past bugs still fixed: {len(past_bugs) - len(bugs_back)} of {len(past_bugs)}")
     print(f"The app uses {DEFAULT_MODE} search. Its misses are listed in {RESULTS}")

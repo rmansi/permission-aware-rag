@@ -7,7 +7,6 @@ Two searches are combined:
 - keyword search finds exact terms, such as "WebEx" or "500 error"
 """
 import argparse
-from collections import Counter
 
 from api.spelling import fix_spelling
 from common import LEVELS, allowed_levels, connect, load_model, reading_as
@@ -18,9 +17,9 @@ DEFAULT_MODE = "hybrid"
 COLUMNS = ["chunk_id", "path", "title", "heading", "url", "access_level", "text"]
 CANDIDATES = 50  # how many chunks each search puts forward when combining
 # The usual value is 60, but that let pages ranked around 45th in both searches beat
-# a page ranked 1st in one. A low value keeps the best of each search near the top.
-RRF_K = 5
-MAX_PER_PAGE = 3  # so one long page can't crowd out all the others
+# a page ranked 1st in one. A lower value keeps the best of each search near the top.
+RRF_K = 10
+SOURCES_PER_ANSWER = 12  # how many chunks the AI model gets to read
 
 # In both queries the access filter is part of the query itself, so restricted
 # text never leaves the database. Postgres also checks it again (see reading_as). There is no vector index on purpose: checking
@@ -69,13 +68,7 @@ def combine(rankings: list[list[dict]]) -> list[dict]:
             chunks[key] = chunk
             scores[key] = scores.get(key, 0) + 1 / (RRF_K + position)
 
-    kept, per_page = [], Counter()
-    for key in sorted(scores, key=scores.get, reverse=True):
-        page = chunks[key]["path"]
-        if per_page[page] < MAX_PER_PAGE:
-            per_page[page] += 1
-            kept.append(chunks[key])
-    return kept
+    return [chunks[key] for key in sorted(scores, key=scores.get, reverse=True)]
 
 
 def search(conn, model, question: str, role: str, limit: int = 5, mode: str = DEFAULT_MODE,
@@ -98,7 +91,7 @@ def search(conn, model, question: str, role: str, limit: int = 5, mode: str = DE
             rankings.append(run(VECTOR_QUERY))
         if mode != "vector":
             rankings.append(run(KEYWORD_QUERY))
-    return (combine(rankings) if mode == "hybrid" else rankings[0])[:limit]
+    return combine(rankings)[:limit]
 
 
 def main() -> None:
