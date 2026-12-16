@@ -1,0 +1,127 @@
+"""Stage 2c: embed the chunks and store them in Postgres.
+Run from the project root:  python -m ingest.load
+
+Safe to stop and run again: it only embeds chunks that are new or changed.
+"""
+import hashlib
+import json
+import time
+from pathlib import Path
+
+from common import EMBED_DIM, EMBED_MODEL, LEVELS, connect, load_model
+
+INPUT = Path("data/chunks.jsonl")
+BATCH = 256  # chunks saved to the database at a time
+
+SCHEMA = f"""
+CREATE TABLE IF NOT EXISTS chunks (
+    chunk_id      text PRIMARY KEY,
+    path          text NOT NULL,
+    url           text NOT NULL,
+    title         text NOT NULL,
+    heading       text NOT NULL,
+    access_level  text NOT NULL CHECK (access_level IN ({", ".join(f"'{x}'" for x in LEVELS)})),
+    text          text NOT NULL,
+    content_hash  text NOT NULL,
+    source_commit text NOT NULL,
+    embed_hash    text NOT NULL,
+    embedding     vector({EMBED_DIM}) NOT NULL,
+    updated_at    timestamptz NOT NULL DEFAULT now()
+)
+"""
+
+COLUMNS = ["chunk_id", "path", "url", "title", "heading", "access_level",
+           "text", "content_hash", "source_commit", "embed_hash"]
+
+
+def embed_text(chunk: dict) -> str:
+    """What the model reads: the title and heading give a short chunk its context."""
+    return f"{chunk['title']}\n{chunk['heading']}\n\n{chunk['text']}"
+
+
+def read_chunks() -> dict[str, dict]:
+    if not INPUT.exists():
+        raise SystemExit(f"Can't find {INPUT}. Run python ingest/chunk.py first.")
+    chunks = {}
+    with INPUT.open(encoding="utf-8") as f:
+        for line in f:
+            # Postgres text can't store the NUL character.
+            chunk = {key: value.replace("\x00", "") for key, value in json.loads(line).items()}
+            chunk["embed_hash"] = hashlib.sha256(
+                f"{EMBED_MODEL}\n{embed_text(chunk)}".encode("utf-8")
+            ).hexdigest()
+            chunks[chunk["chunk_id"]] = chunk
+    if not chunks:
+        raise SystemExit(f"{INPUT} is empty, so nothing was changed in the database.")
+    return chunks
+
+
+def sync_existing(conn, chunks: dict[str, dict]) -> set[str]:
+    """Remove outdated rows and refresh access levels. Returns the IDs still up to date.
+
+    This runs before the slow embedding step, so a deleted page or a tightened
+    access level takes effect straight away.
+    """
+    stored = conn.execute("SELECT chunk_id, embed_hash, access_level, url, source_commit FROM chunks").fetchall()
+    outdated, changed, current = [], [], set()
+    for chunk_id, embed_hash, *details in stored:
+        new = chunks.get(chunk_id)
+        if new is None or new["embed_hash"] != embed_hash:
+            outdated.append(chunk_id)
+            continue
+        current.add(chunk_id)
+        wanted = [new["access_level"], new["url"], new["source_commit"]]
+        if details != wanted:
+            changed.append((*wanted, chunk_id))
+
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM chunks WHERE chunk_id = ANY(%s)", (outdated,))
+        cur.executemany(
+            "UPDATE chunks SET access_level = %s, url = %s, source_commit = %s, updated_at = now() "
+            "WHERE chunk_id = %s", changed)
+    conn.commit()
+    print(f"Already stored: {len(current)}. Removed: {len(outdated)}. Details updated: {len(changed)}.")
+    return current
+
+
+def main() -> None:
+    chunks = read_chunks()
+    with connect() as conn:
+        conn.execute(SCHEMA)
+        conn.commit()
+        current = sync_existing(conn, chunks)
+
+        # Similar lengths together means less padding, which is much faster.
+        todo = sorted((c for k, c in chunks.items() if k not in current), key=lambda c: len(embed_text(c)))
+        if todo:
+            print(f"Embedding {len(todo)} chunks. You can stop with Ctrl+C and continue later.")
+            model = load_model()  # the first run downloads the model
+            insert = (f"INSERT INTO chunks ({', '.join(COLUMNS)}, embedding) "
+                      f"VALUES ({', '.join(['%s'] * (len(COLUMNS) + 1))})")
+            total_chars = sum(len(embed_text(c)) for c in todo)
+            done_chars, started = 0, time.time()
+            for i in range(0, len(todo), BATCH):
+                batch = todo[i:i + BATCH]
+                texts = [embed_text(c) for c in batch]
+                vectors = list(model.embed(texts, batch_size=32))
+                with conn.cursor() as cur:
+                    cur.executemany(insert, [[c[k] for k in COLUMNS] + [v] for c, v in zip(batch, vectors, strict=True)])
+                conn.commit()
+                done_chars += sum(map(len, texts))
+                left = (time.time() - started) * (total_chars / done_chars - 1) / 60
+                print(f"\r{i + len(batch)}/{len(todo)} chunks, about {left:.0f} min left   ", end="", flush=True)
+            print()
+
+        print("Chunks in the database:")
+        counts = dict(conn.execute("SELECT access_level, count(*) FROM chunks GROUP BY 1").fetchall())
+        for level in LEVELS:
+            print(f"{level:10}{counts.get(level, 0):>8}")
+        if sum(counts.values()) != len(chunks):
+            raise SystemExit("The database doesn't match chunks.jsonl. Run this again.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nStopped. Finished batches are saved; run it again to continue.")

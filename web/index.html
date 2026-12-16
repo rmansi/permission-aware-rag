@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permission-aware handbook assistant</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9; --card: #ffffff; --text: #1b2430; --muted: #5b6675; --line: #d9dee6; --accent: #1f5fbf;
+    --public: #1c7a4a; --employee: #1f5fbf; --manager: #a3431a; --error: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c; --card: #1b2129; --text: #e8ecf1; --muted: #a0abb9; --line: #323b47; --accent: #8db8ff;
+      --public: #6fd3a0; --employee: #8db8ff; --manager: #ffab85; --error: #ff9a92;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 6px; }
+  .intro { color: var(--muted); margin: 0 0 24px; }
+  form, article { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  legend { padding: 0; margin-bottom: 4px; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  input[type=text] { flex: 1 1 260px; min-width: 0; padding: 10px 12px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  button { padding: 10px 20px; font: inherit; font-weight: 600; color: var(--card); background: var(--accent); border: 0; border-radius: 8px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  article { margin-top: 16px; overflow-wrap: anywhere; }
+  article h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .answer { white-space: pre-wrap; margin: 0; }
+  .model { color: var(--muted); font-size: .85rem; margin-top: 10px; }
+  .error { color: var(--error); }
+  .sources { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); font-size: .92rem; }
+  .sources li { margin: 6px 0; }
+  a { color: var(--accent); }
+  .tag { font-weight: 600; }
+  .public { color: var(--public); } .employee { color: var(--employee); } .manager { color: var(--manager); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Permission-aware handbook assistant</h1>
+  <p class="intro">Ask the same question as a different role and the answer changes, because each role can only search the pages it is allowed to see. The access levels are assigned for this demo; the GitLab handbook itself is public.</p>
+
+  <form id="form">
+    <fieldset>
+      <legend>Ask as</legend>
+      <label><input type="radio" name="role" value="public" checked> Public</label>
+      <label><input type="radio" name="role" value="employee"> Employee</label>
+      <label><input type="radio" name="role" value="manager"> Manager</label>
+    </fieldset>
+    <div class="row">
+      <input type="text" id="question" aria-label="Your question" placeholder="How does the talent assessment process work?" minlength="3" maxlength="1000" required>
+      <button id="send">Ask</button>
+    </div>
+  </form>
+  <div id="answers" aria-live="polite"></div>
+</main>
+
+<script>
+const form = document.getElementById("form");
+const send = document.getElementById("send");
+const answers = document.getElementById("answers");
+
+// Text is always added with textContent, so nothing in an answer can run as code.
+function add(parent, tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const question = document.getElementById("question").value.trim();
+  const role = form.elements.role.value;
+  send.disabled = true;
+
+  const card = document.createElement("article");
+  add(card, "h2", question);
+  add(card, "div", `Asked as ${role}`, `tag ${role}`);
+  const body = add(card, "p", "Searching allowed pages…", "answer");
+  answers.prepend(card);
+
+  try {
+    const response = await fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, role }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(typeof data.detail === "string" ? data.detail : "Please enter a question of 3 to 1,000 characters.");
+    }
+    body.textContent = data.answer;
+    add(card, "div", `Answered by ${data.model}`, "model");
+    if (data.sources.length) {
+      const list = add(card, "ul", "", "sources");
+      for (const s of data.sources) {
+        const item = add(list, "li", `[${s.number}] `);
+        const link = add(item, "a", s.heading ? `${s.title} > ${s.heading}` : s.title);
+        link.href = "https://handbook.gitlab.com" + s.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        item.append(" ");
+        add(item, "span", s.access_level, `tag ${s.access_level}`);
+      }
+    }
+  } catch (error) {
+    body.textContent = error instanceof TypeError ? "Can't reach the app. Is it still running in the terminal?" : error.message;
+    body.classList.add("error");
+  } finally {
+    send.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
