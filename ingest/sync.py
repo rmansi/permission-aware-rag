@@ -40,7 +40,7 @@ def update_database() -> None:
     after = page_hashes()
 
     with connect() as conn:
-        conn.execute(load.SCHEMA)
+        load.prepare_database(conn)
         removed = load.remove_deleted_pages(conn, set(after))
 
     added = after.keys() - before.keys()

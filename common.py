@@ -1,5 +1,6 @@
 """Settings shared by the data pipeline and the API."""
 import os
+from contextlib import contextmanager
 
 import psycopg
 from dotenv import load_dotenv
@@ -32,6 +33,21 @@ def connect() -> psycopg.Connection:
     conn.commit()
     register_vector(conn)
     return conn
+
+
+@contextmanager
+def reading_as(conn: psycopg.Connection, role: str):
+    """The second lock. Inside this block, Postgres itself hides every row above
+    the role's level, even if a query forgets its own filter. See LOCK in ingest/load.py.
+    """
+    try:
+        conn.execute("SET LOCAL ROLE rag_reader")
+        conn.execute("SELECT set_config('app.role', %s, true)", (role,))
+        yield
+        conn.execute("RESET ROLE")
+    except Exception:
+        conn.rollback()  # also drops the role
+        raise
 
 
 def load_model() -> TextEmbedding:

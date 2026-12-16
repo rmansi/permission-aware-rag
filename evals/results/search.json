@@ -1,10 +1,11 @@
 {
-  "run_at": "2026-12-16T17:52:47+00:00",
+  "run_at": "2026-12-16T19:42:30+00:00",
   "embed_model": "BAAI/bge-small-en-v1.5",
   "app_uses": "hybrid",
   "searches": 1350,
   "leaks": [],
   "pages_with_wrong_level": [],
+  "pages_past_the_database_lock": [],
   "scores": {
     "vector": {
       "public": {
@@ -39,10 +40,10 @@
       },
       "employee": {
         "questions": 100,
-        "top_1": 0.67,
+        "top_1": 0.68,
         "top_5": 0.78,
         "top_8": 0.82,
-        "mrr": 0.7226785714285715
+        "mrr": 0.7276785714285715
       },
       "manager": {
         "questions": 150,

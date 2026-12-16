@@ -1,0 +1,36 @@
+# Tells Render how to run the app. Values marked "sync: false" are secrets:
+# you type them into Render, and they are never stored in this file.
+services:
+  - type: web
+    name: permission-aware-rag
+    runtime: python
+    plan: free
+    # The second command downloads the embedding model while building, so it is
+    # ready each time the app wakes up.
+    buildCommand: pip install -r requirements.txt && python -c "from common import load_model; load_model()"
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: FASTEMBED_CACHE_PATH
+        value: /opt/render/project/src/.models
+      - key: LIMIT_QUESTIONS
+        value: "on"
+      - key: DATABASE_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: LLM_BACKUP_MODEL
+        value: gemini-3.8-flash
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai/
+      - key: LLM2_API_KEY
+        sync: false
+      - key: LLM2_MODEL
+        value: openai/gpt-oss-120b
+      - key: LLM2_BASE_URL
+        value: https://api.groq.com/openai/v1

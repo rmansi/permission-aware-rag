@@ -3,22 +3,30 @@ Run from the project root:  python -m uvicorn api.main:app
 Then open http://127.0.0.1:8000
 """
 import logging
+import os
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 import openai
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from api.answer import SetupError, answer
+from api.limits import Limiter
 from common import connect, load_model
 
 PAGE = Path(__file__).parent.parent / "web" / "index.html"
 log = logging.getLogger("uvicorn.error")
 state = {}
+
+# Protects the free AI allowance. Only switched on for the public site.
+LIMITS_ON = os.getenv("LIMIT_QUESTIONS") == "on"
+per_visitor = Limiter(max_questions=10, window_seconds=60 * 60)
+for_everyone = Limiter(max_questions=100, window_seconds=24 * 60 * 60)
 
 
 @asynccontextmanager
@@ -42,8 +50,21 @@ def page() -> FileResponse:
     return FileResponse(PAGE)
 
 
+def check_limits(request: Request) -> None:
+    # Render is behind Cloudflare, which sets this header itself. The more common
+    # X-Forwarded-For can be faked by the visitor.
+    visitor = request.headers.get("cf-connecting-ip") or request.client.host
+    now = time.time()
+    if not per_visitor.allow(visitor, now):
+        raise HTTPException(429, "You've asked 10 questions in the last hour. Please come back a bit later.")
+    if not for_everyone.allow("everyone", now):
+        raise HTTPException(429, "This demo has reached its limit of 100 questions a day. Please try again tomorrow.")
+
+
 @app.post("/ask")
-def ask(body: Question) -> dict:
+def ask(body: Question, request: Request) -> dict:
+    if LIMITS_ON:
+        check_limits(request)
     try:
         with connect() as conn:
             return answer(conn, state["model"], body.question, body.role)

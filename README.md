@@ -17,6 +17,7 @@ flowchart LR
 ```
 
 - **Filtered in the database.** The role filter is part of the search query, so restricted text is never sent to the AI model, and the model can't reveal it.
+- **Two locks, not one.** Postgres row-level security checks the role again. If a query forgets its filter, the database still hides the restricted rows, and with no role set it shows nothing.
 - **Mistakes stop the pipeline.** A section without an access level, or a rule that matches no pages, raises an error instead of quietly exposing pages.
 - **Access changes apply first.** Re-running the load step removes deleted chunks and updates access levels before the slow embedding work. Only new or changed chunks are embedded again.
 - **Two searches combined.** Vector search matches meaning and keyword search matches exact terms like "WebEx". Their rankings are merged with Reciprocal Rank Fusion, and each one filters by role.
@@ -29,7 +30,7 @@ flowchart LR
 
 150 questions written from handbook pages, 50 per access level, each asked as all three roles.
 
-**Restricted results returned: 0 in 1,350 searches.** The test works out each page's level from the tagging rules instead of trusting the database. Removing either search's role filter makes it fail.
+**Restricted results returned: 0 in 1,350 searches.** The test works out each page's level from the tagging rules instead of trusting the database. It also tries to read everything as each role with no filter, to test the database lock alone. I checked it by breaking things on purpose: with the search filters removed, the database lock still blocked every restricted page. With both locks off, restricted pages came through and the test failed.
 
 How often the page that answers the question was in the 8 chunks sent to the AI model:
 
@@ -92,6 +93,16 @@ Copy `.env.example` to `.env` and add your key. A free [Groq key](https://consol
 python -m uvicorn api.main:app
 ```
 
+## Put it online
+
+The app runs on Render and the database on Neon, both on free plans.
+
+1. Create a Neon project and put its connection string in `.env` as `PUBLISH_DATABASE_URL`.
+2. Run `python -m ingest.publish`. It copies the finished database, so nothing is embedded again.
+3. In Render, create a Blueprint from this repo. It reads `render.yaml` and asks for the secrets.
+
+The public site allows 10 questions an hour per visitor and 100 a day in total, to protect the free AI allowance. The counts are kept in memory, so they reset when the app restarts.
+
 ## What broke and how I fixed it
 
 - **Sensitive topics outside the HR section.** I first set access levels by section. Asking about talent assessment as an employee showed that engineering and product teams keep their own guides on it, and one was even tagged public. I added rules for those pages and for manager guides, which moved 31 pages to manager-only. Filtering only protects pages that are labeled correctly.
@@ -111,4 +122,5 @@ python -m uvicorn api.main:app
 - [x] Keyword search alongside vector search
 - [ ] Reranking
 - [ ] Monitoring dashboard
+- [x] Question limits and deployment files
 - [ ] Public deployment

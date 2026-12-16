@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from api.search import DEFAULT_MODE, MODES, search
-from common import EMBED_MODEL, LEVELS, allowed_levels, connect, load_model
+from common import EMBED_MODEL, LEVELS, allowed_levels, connect, load_model, reading_as
 from ingest.tag import PREFIX, access_level
 
 QUESTIONS = Path("evals/questions.jsonl")
@@ -52,6 +52,15 @@ def main() -> None:
         if missing:
             raise SystemExit(f"These test pages aren't in the database: {sorted(missing)}")
 
+        # Test the second lock alone: ask for everything, with no filter at all.
+        past_lock = []
+        for role in LEVELS:
+            with reading_as(conn, role):
+                visible = [path for (path,) in conn.execute("SELECT DISTINCT path FROM chunks").fetchall()]
+            past_lock += [{"role": role, "page": p} for p in visible if rule_level(p) not in allowed_levels(role)]
+            if not visible:
+                raise SystemExit(f"The database lock hides everything from {role}. Run python -m ingest.load.")
+
         for number, q in enumerate(questions, 1):
             print(f"\rQuestion {number}/{len(questions)}", end="", flush=True)
             for mode in MODES:
@@ -75,6 +84,7 @@ def main() -> None:
         "searches": searches,
         "leaks": leaks,
         "pages_with_wrong_level": wrong_level,
+        "pages_past_the_database_lock": past_lock,
         "scores": {mode: {role: scores(ranks[mode][role]) for role in LEVELS} for mode in MODES},
         "misses": misses,
     }
@@ -83,7 +93,8 @@ def main() -> None:
 
     print(f"\n\nSearches run: {searches}")
     print(f"Restricted results returned: {len(leaks)}")
-    print(f"Pages stored with the wrong level: {len(wrong_level)} of {len(stored)}\n")
+    print(f"Pages stored with the wrong level: {len(wrong_level)} of {len(stored)}")
+    print(f"Restricted pages visible past the database lock: {len(past_lock)}\n")
     print(f"{'search':10}{'role':10}{'questions':>10}{'top 1':>8}{'top 5':>8}{f'top {LIMIT}':>8}{'MRR':>8}")
     for mode in MODES:
         for role in LEVELS:
@@ -93,7 +104,7 @@ def main() -> None:
         print()
     print(f"The app uses {DEFAULT_MODE} search. Its misses are listed in {RESULTS}")
 
-    if leaks or wrong_level:
+    if leaks or wrong_level or past_lock:
         sys.exit("FAILED: restricted content could reach the wrong role.")
 
 

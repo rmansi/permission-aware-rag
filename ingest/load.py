@@ -41,8 +41,36 @@ ALTER TABLE chunks ADD COLUMN IF NOT EXISTS keywords tsvector GENERATED ALWAYS A
 ) STORED
 """
 
+# The second lock. rag_reader can only see rows at or below the level named in
+# app.role. If app.role isn't set, or isn't a real level, it sees nothing.
+ORDER = "ARRAY[" + ", ".join(f"'{x}'" for x in LEVELS) + "]"
+LOCK = f"""
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'rag_reader') THEN
+        CREATE ROLE rag_reader NOLOGIN;
+    END IF;
+END $$;
+GRANT rag_reader TO CURRENT_USER;
+GRANT SELECT ON chunks TO rag_reader;
+ALTER TABLE chunks ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS by_role ON chunks;
+CREATE POLICY by_role ON chunks FOR SELECT TO rag_reader USING (
+    array_position({ORDER}, access_level)
+    <= (SELECT array_position({ORDER}, current_setting('app.role', true)))
+);
+"""
+
 COLUMNS = ["chunk_id", "path", "url", "title", "heading", "access_level",
            "text", "content_hash", "source_commit", "embed_hash"]
+
+
+def prepare_database(conn) -> None:
+    """Create or update the table, the keyword index and the second lock."""
+    conn.execute(SCHEMA)
+    conn.execute(KEYWORDS)
+    conn.execute("CREATE INDEX IF NOT EXISTS chunks_keywords ON chunks USING gin (keywords)")
+    conn.execute(LOCK)
+    conn.commit()
 
 
 def embed_text(chunk: dict) -> str:
@@ -118,10 +146,7 @@ def sync_existing(conn, chunks: dict[str, dict]) -> set[str]:
 def main() -> None:
     chunks = read_chunks()
     with connect() as conn:
-        conn.execute(SCHEMA)
-        conn.execute(KEYWORDS)
-        conn.execute("CREATE INDEX IF NOT EXISTS chunks_keywords ON chunks USING gin (keywords)")
-        conn.commit()
+        prepare_database(conn)
         current = sync_existing(conn, chunks)
 
         # Similar lengths together means less padding, which is much faster.

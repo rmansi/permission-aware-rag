@@ -8,7 +8,7 @@ Two searches are combined:
 """
 import argparse
 
-from common import LEVELS, allowed_levels, connect, load_model
+from common import LEVELS, allowed_levels, connect, load_model, reading_as
 
 MODES = ["vector", "keyword", "hybrid"]
 DEFAULT_MODE = "hybrid"
@@ -18,7 +18,7 @@ CANDIDATES = 50  # how many chunks each search puts forward when combining
 RRF_K = 60       # the usual constant: higher makes the very top ranks matter less
 
 # In both queries the access filter is part of the query itself, so restricted
-# text never leaves the database. There is no vector index on purpose: checking
+# text never leaves the database. Postgres also checks it again (see reading_as). There is no vector index on purpose: checking
 # every allowed chunk is exact and quick enough at this size, while an index can
 # miss results when it is combined with a filter.
 VECTOR_QUERY = f"""
@@ -75,12 +75,14 @@ def search(conn, model, question: str, role: str, limit: int = 5, mode: str = DE
     def run(query: str) -> list[dict]:
         return [dict(zip(COLUMNS, row)) for row in conn.execute(query, values).fetchall()]
 
-    rankings = []
     if mode != "keyword":
         values["vector"] = next(iter(model.query_embed(question)))
-        rankings.append(run(VECTOR_QUERY))
-    if mode != "vector":
-        rankings.append(run(KEYWORD_QUERY))
+    rankings = []
+    with reading_as(conn, role):
+        if mode != "keyword":
+            rankings.append(run(VECTOR_QUERY))
+        if mode != "vector":
+            rankings.append(run(KEYWORD_QUERY))
     return combine(rankings)[:limit]
 
 
