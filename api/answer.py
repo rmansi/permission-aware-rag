@@ -13,7 +13,8 @@ from openai import APIConnectionError, APIError, InternalServerError, OpenAI, Ra
 
 from api.search import SOURCES_PER_ANSWER, search
 from api.spelling import fix_spelling
-from common import LEVELS, connect, load_model
+from common import LEVELS, allowed_levels, connect, load_model
+from ingest.tag import rule_level
 
 NOT_FOUND = "I couldn't find this in the pages you have access to."
 
@@ -126,12 +127,24 @@ def keep_real_citations(text: str, count: int) -> tuple[str, list[int]]:
     return text, sorted(set(cited))
 
 
+def follows_rules(path: str, role: str) -> bool:
+    """A last check, using the tagging rules instead of the level in the database."""
+    try:
+        return rule_level(path) in allowed_levels(role)
+    except SystemExit:  # the page's section has no access level
+        return False
+
+
 def answer(conn, model, question: str, role: str, ask=ask_model) -> dict:
     # `ask` can be swapped, so the tests can save replies and reuse them.
     # The role filter runs in the database, so the AI model is never sent
     # text this role can't see, and so can't repeat it.
     searched_for = fix_spelling(conn, question, role)
-    chunks = search(conn, model, searched_for, role, SOURCES_PER_ANSWER)
+    found = search(conn, model, searched_for, role, SOURCES_PER_ANSWER)
+    chunks = [c for c in found if follows_rules(c["path"], role)]
+    stopped = len(found) - len(chunks)
+    if stopped:
+        log.error("Stopped %d restricted sources before they reached the AI model", stopped)
     sources = "\n\n".join(
         f"[{i}] {c['title']} > {c['heading']}\n{c['text']}" for i, c in enumerate(chunks, 1)
     )
@@ -141,6 +154,7 @@ def answer(conn, model, question: str, role: str, ask=ask_model) -> dict:
         "role": role,
         "searched_for": searched_for if searched_for != question else None,
         "model": model_used,
+        "stopped": stopped,
         "answer": text,
         "sources": [
             {"number": n, **{k: chunks[n - 1][k] for k in ("title", "heading", "url", "access_level")}}

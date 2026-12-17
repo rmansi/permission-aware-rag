@@ -4,14 +4,7 @@ Run from the project root:  python -m evals.audit
 Takes seconds and needs no embedding model. The daily update runs it on the live database.
 """
 from common import LEVELS, allowed_levels, connect, reading_as
-from ingest.tag import PREFIX, access_level
-
-
-def rule_level(path: str) -> str:
-    """The level the tagging rules give a page. The level stored in the database
-    isn't trusted here, or a wrongly stored level could hide a leak."""
-    parts = path.removeprefix(PREFIX).split("/")
-    return access_level(path, parts[0] if len(parts) > 1 else "root")[0]
+from ingest.tag import rule_level
 
 
 def audit(conn) -> tuple[set[str], list[str], list[dict]]:

@@ -81,6 +81,13 @@ def access_level(path: str, section: str) -> tuple[str, str]:
     return SECTION_TO_LEVEL[section], section
 
 
+def rule_level(path: str) -> str:
+    """The level these rules give a page. Checks use this instead of the level
+    stored in the database, or a wrongly stored level could hide a leak."""
+    parts = path.removeprefix(PREFIX).split("/")
+    return access_level(path, parts[0] if len(parts) > 1 else "root")[0]
+
+
 def main() -> None:
     if not INPUT.exists():
         raise SystemExit(f"Can't find {INPUT}. Run python ingest/collect.py first.")

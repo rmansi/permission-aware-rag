@@ -11,15 +11,16 @@ from typing import Literal
 
 import openai
 import psycopg
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from api.answer import SetupError, answer
+from api import stats
+from api.answer import NOT_FOUND, SetupError, answer
 from api.limits import Limiter
 from common import connect, load_model
 
-PAGE = Path(__file__).parent.parent / "web" / "index.html"
+WEB = Path(__file__).parent.parent / "web"
 log = logging.getLogger("uvicorn.error")
 state = {}
 
@@ -47,7 +48,21 @@ class Question(BaseModel):
 
 @app.get("/")
 def page() -> FileResponse:
-    return FileResponse(PAGE)
+    return FileResponse(WEB / "index.html")
+
+
+@app.get("/stats")
+def stats_page() -> FileResponse:
+    return FileResponse(WEB / "stats.html")
+
+
+@app.get("/api/stats")
+def stats_data() -> dict:
+    try:
+        return stats.summary()
+    except psycopg.Error:
+        log.exception("Couldn't read the stats")
+        raise HTTPException(503, "The stats aren't available right now.")
 
 
 def check_limits(request: Request) -> None:
@@ -62,17 +77,33 @@ def check_limits(request: Request) -> None:
 
 
 @app.post("/ask")
-def ask(body: Question, request: Request) -> dict:
+def ask(body: Question, request: Request, background: BackgroundTasks) -> dict:
     if LIMITS_ON:
         check_limits(request)
+    started = time.monotonic()
+    try:
+        result = get_answer(body)
+    except HTTPException:
+        stats.record(body.role, "error", time.monotonic() - started)
+        raise
+    not_found = NOT_FOUND in result["answer"].replace("\u2019", "'")
+    background.add_task(  # after the reply is sent, so the visitor doesn't wait for it
+        stats.record, body.role, "not found" if not_found else "answered", time.monotonic() - started,
+        backup=result["model"] != os.getenv("LLM_MODEL"), stopped=result.pop("stopped"),
+    )
+    return result
+
+
+def get_answer(body: Question) -> dict:
+    """Answer the question, turning every known problem into a clear message."""
     try:
         with connect() as conn:
             return answer(conn, state["model"], body.question, body.role)
     except SetupError as error:
         raise HTTPException(500, str(error))
-    except psycopg.OperationalError:
-        log.exception("Database error")
-        raise HTTPException(503, "Can't reach the database. Is the ragdb container running?")
+    except psycopg.Error:
+        log.exception("Database error. On your own computer, check that the ragdb container is running")
+        raise HTTPException(503, "The database isn't available right now. Try again in a minute.")
     except openai.RateLimitError:
         raise HTTPException(429, "The AI model's usage limit was reached. Wait a minute and try again.")
     except openai.APITimeoutError:

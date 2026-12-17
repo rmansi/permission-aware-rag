@@ -112,7 +112,17 @@ def check_answers(model, check: Checks) -> None:
             sent[role] = []
             for question in QUESTIONS:
                 answer(conn, model, question, role, ask=fake_ai)
-    check("The AI model is never sent restricted text", not any(leaks(t, r) for r, texts in sent.items() for t in texts))
+        check("The AI model is never sent restricted text",
+              not any(leaks(t, r) for r, texts in sent.items() for t in texts))
+
+        # A manager page wrongly stored as public gets past both locks. The last check,
+        # against the tagging rules, has to stop it.
+        conn.execute("UPDATE chunks SET access_level = 'public' WHERE access_level = 'manager'")
+        sent["public"] = []
+        stopped = answer(conn, model, QUESTIONS[0], "public", ask=fake_ai)["stopped"]
+        conn.rollback()
+        check("A page stored with the wrong level is stopped before the AI model",
+              stopped > 0 and not any(leaks(t, "public") for t in sent["public"]))
 
     try:
         Question(question="What is this?", role="admin")

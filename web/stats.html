@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live stats - Permission-aware handbook assistant</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9; --card: #ffffff; --text: #1b2430; --muted: #5b6675; --line: #d9dee6; --accent: #1f5fbf;
+    --public: #1c7a4a; --employee: #1f5fbf; --manager: #a3431a; --error: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c; --card: #1b2129; --text: #e8ecf1; --muted: #a0abb9; --line: #323b47; --accent: #8db8ff;
+      --public: #3aa873; --employee: #5b92e5; --manager: #d8764a; --error: #ff9a92;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.05rem; margin: 0 0 4px; }
+  a { color: var(--accent); }
+  .intro, .note { color: var(--muted); }
+  .intro { margin: 0 0 24px; }
+  .note { font-size: .88rem; margin: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .tile, .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .tile b { display: block; font-size: 1.7rem; line-height: 1.3; font-weight: 600; }
+  .card { margin-top: 12px; position: relative; }
+  .alarm b { color: var(--error); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0; font-size: .9rem; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  svg { display: block; width: 100%; height: 200px; }
+  svg text { fill: var(--muted); font-size: 12px; }
+  .tip { position: absolute; pointer-events: none; background: var(--text); color: var(--bg); border-radius: 6px; padding: 6px 10px; font-size: .85rem; line-height: 1.45; white-space: pre; }
+  .scroll { max-height: 260px; overflow: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  details { margin-top: 10px; font-size: .9rem; }
+  summary { cursor: pointer; color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 620px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tile b { font-size: 1.4rem; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="note"><a href="/">Back to the assistant</a></p>
+  <h1>Live stats</h1>
+  <p class="intro">How the public demo is doing over the last 30 days. Questions, answers and visitor details are never saved.</p>
+  <div id="content" aria-live="polite"><p>Loading…</p></div>
+</main>
+
+<script>
+const ROLES = ["public", "employee", "manager"];
+const content = document.getElementById("content");
+
+function add(parent, tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  parent.append(node);
+  return node;
+}
+
+function svgNode(parent, tag, attributes, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  parent.append(node);
+  return node;
+}
+
+const capital = (word) => word[0].toUpperCase() + word.slice(1);
+const number = (n) => n.toLocaleString("en-US");
+const dayName = (day) => new Date(day + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const total = (day) => ROLES.reduce((sum, role) => sum + day[role], 0);
+
+function share(part, whole) {
+  if (!whole) return "–";
+  const percent = (100 * part) / whole;
+  return percent > 0 && percent < 1 ? "<1%" : Math.round(percent) + "%";
+}
+
+function ago(iso) {
+  const hours = (Date.now() - new Date(iso)) / 3600000;
+  if (hours < 1) return "Less than an hour ago";
+  if (hours < 48) return `${Math.floor(hours)} hour${Math.floor(hours) === 1 ? "" : "s"} ago`;
+  return `${Math.floor(hours / 24)} days ago`;
+}
+
+function tile(parent, label, value, note, alarm) {
+  const box = add(parent, "div", undefined, alarm ? "tile alarm" : "tile");
+  add(box, "span", label);
+  add(box, "b", value);
+  add(box, "p", note, "note");
+}
+
+function drawTiles(s) {
+  const tiles = add(content, "div", undefined, "tiles");
+  const seconds = (n) => (n === null ? "–" : n.toFixed(1) + " s");
+  tile(tiles, "Questions", number(s.questions), "In the last 30 days");
+  tile(tiles, "Typical answer time", seconds(s.typical_seconds), s.slow_seconds === null ? "No answers yet" : `95% were faster than ${seconds(s.slow_seconds)}`);
+  tile(tiles, "Restricted sources stopped", number(s.stopped), s.stopped ? "The last check caught what the search let through" : "Should always be 0", s.stopped > 0);
+  tile(tiles, "Said “not found”", share(s.not_found, s.questions), "Includes questions that role can't see the answer to");
+  tile(tiles, "Errors", share(s.errors, s.questions), `${number(s.errors)} of ${number(s.questions)} questions`);
+  tile(tiles, "Backup model used", share(s.backup, s.questions), "When the main AI model was busy");
+}
+
+function drawChart(s) {
+  const card = add(content, "section", undefined, "card");
+  add(card, "h2", "Questions per day, by role");
+  const legend = add(card, "div", undefined, "legend");
+  for (const role of ROLES) {
+    const item = add(legend, "span");
+    add(item, "i").style.background = `var(--${role})`;
+    item.append(`${capital(role)} ${number(s.by_day.reduce((sum, day) => sum + day[role], 0))}`);
+  }
+
+  const width = Math.max(280, card.clientWidth - 34), height = 200, left = 30, bottom = 24, top = 8;
+  const highest = Math.max(1, ...s.by_day.map(total));
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000].find((n) => highest / n <= 4) || highest;
+  const ceiling = Math.ceil(highest / step) * step;
+  const y = (n) => top + (height - top - bottom) * (1 - n / ceiling);
+  const slot = (width - left) / s.by_day.length, bar = Math.min(24, slot * 0.7);
+
+  const svg = svgNode(card, "svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": `Questions per day for the last ${s.days} days. The numbers are in the table below.` });
+  for (let n = 0; n <= ceiling; n += step) {
+    svgNode(svg, "line", { x1: left, x2: width, y1: y(n), y2: y(n), stroke: "var(--line)", "stroke-width": 1 });
+    svgNode(svg, "text", { x: left - 8, y: y(n) + 4, "text-anchor": "end" }, n);
+  }
+
+  const tip = add(card, "div", "", "tip");
+  tip.hidden = true;
+  s.by_day.forEach((day, i) => {
+    const x = left + slot * i + (slot - bar) / 2;
+    const used = ROLES.filter((role) => day[role]);
+    let below = 0;
+    used.forEach((role, position) => {
+      const isTop = position === used.length - 1;
+      const bottomY = y(below), topY = y(below + day[role]) + (isTop ? 0 : 2);  // a 2px gap between roles
+      const r = isTop ? Math.min(4, bar / 2, Math.max(0, bottomY - topY)) : 0;
+      svgNode(svg, "path", { fill: `var(--${role})`, d: `M${x} ${bottomY}V${topY + r}q0 ${-r} ${r} ${-r}h${bar - 2 * r}q${r} 0 ${r} ${r}V${bottomY}z` });
+      below += day[role];
+    });
+    const isLast = i === s.by_day.length - 1;  // keep the last label inside the chart
+    if (i % 7 === 1) svgNode(svg, "text", { x: isLast ? width : x + bar / 2, y: height - 6, "text-anchor": isLast ? "end" : "middle" }, dayName(day.day));
+
+    const target = svgNode(svg, "rect", { x: left + slot * i, y: 0, width: slot, height: height - bottom, fill: "transparent" });
+    target.addEventListener("pointerenter", () => {
+      tip.textContent = [dayName(day.day), ...ROLES.map((role) => `${capital(role)}: ${day[role]}`)].join("\n");
+      tip.hidden = false;
+      const plot = svg.getBoundingClientRect(), box = card.getBoundingClientRect();
+      const at = plot.left - box.left + (x + bar / 2) * (plot.width / width);
+      tip.style.left = Math.min(Math.max(8, at - tip.offsetWidth / 2), card.clientWidth - tip.offsetWidth - 8) + "px";
+      tip.style.top = plot.top - box.top - 4 + "px";
+    });
+    target.addEventListener("pointerleave", () => { tip.hidden = true; });
+  });
+  if (!s.questions) add(card, "p", "No questions yet.", "note");
+
+  const details = add(card, "details");
+  add(details, "summary", "Show the numbers");
+  const table = add(add(details, "div", undefined, "scroll"), "table");
+  const head = add(add(table, "thead"), "tr");
+  for (const name of ["Day (UTC)", ...ROLES.map(capital), "Total"]) add(head, "th", name).scope = "col";
+  const rows = add(table, "tbody");
+  for (const day of [...s.by_day].reverse()) {
+    const row = add(rows, "tr");
+    for (const value of [dayName(day.day), ...ROLES.map((role) => day[role]), total(day)]) add(row, "td", value);
+  }
+}
+
+function drawFreshness(s) {
+  const card = add(content, "section", undefined, "card");
+  add(card, "h2", "Handbook data");
+  if (!s.update) return add(card, "p", "No updates recorded yet.", "note");
+  const line = add(card, "p", `${ago(s.update.finished_at)}: checked against the newest handbook, `);
+  line.style.margin = "0 0 4px";
+  const link = add(line, "a", `version ${s.update.commit.slice(0, 8)}`);
+  link.href = `https://gitlab.com/gitlab-com/content-sites/handbook/-/commit/${encodeURIComponent(s.update.commit)}`;
+  link.target = "_blank";
+  link.rel = "noopener";
+  line.append(".");
+  add(card, "p", `${number(s.update.passages)} passages stored. That update added or changed ${number(s.update.embedded)}. It runs once a day.`, "note");
+}
+
+async function load() {
+  try {
+    const response = await fetch("/api/stats");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail);
+    content.replaceChildren();
+    drawTiles(data);
+    drawChart(data);
+    drawFreshness(data);
+  } catch (error) {
+    content.replaceChildren();
+    add(content, "p", error instanceof TypeError ? "The stats couldn't be loaded. Try again in a minute." : error.message);
+  }
+}
+load();
+</script>
+</body>
+</html>

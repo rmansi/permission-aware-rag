@@ -22,6 +22,7 @@ flowchart LR
 
 - **Filtered in the database.** The role filter is part of the search query, so restricted text is never sent to the AI model, and the model can't reveal it.
 - **Two locks, not one.** Postgres row-level security checks the role again. If a query forgets its filter, the database still hides the restricted rows, and with no role set it shows nothing.
+- **A last check before the AI model.** Each source is compared with the tagging rules, not the stored level. If a page is ever stored with the wrong level, it is dropped here and counted on the stats page.
 - **Mistakes stop the pipeline.** A section without an access level, or a rule that matches no pages, raises an error instead of quietly exposing pages.
 - **Access changes apply first.** Re-running the load step removes deleted chunks and updates access levels before the slow embedding work. Only new or changed chunks are embedded again.
 - **Two searches combined.** Vector search matches meaning and keyword search matches exact terms like "WebEx". Their rankings are merged with Reciprocal Rank Fusion, and each one filters by role.
@@ -120,6 +121,10 @@ GitHub runs `python -m ingest.sync` against the live database once a day, so edi
 
 `ingest.publish` refuses to run if the online database was updated more recently than the local one, so old data can't bring deleted pages back.
 
+### Monitoring
+
+The [live stats](https://permission-aware-rag-8usb.onrender.com/stats) page shows answer times, errors, how often the app says "not found", how often a backup model answers, restricted sources stopped, and when the handbook was last updated. Questions, answers and visitor details are never saved.
+
 ## What broke and how I fixed it
 
 - **Sensitive topics outside the HR section.** I first set access levels by section. Asking about talent assessment as an employee showed that engineering and product teams keep their own guides on it, and one was even tagged public. I added rules for those pages and for manager guides, which moved 31 pages to manager-only. Filtering only protects pages that are labeled correctly.
@@ -140,6 +145,6 @@ GitHub runs `python -m ingest.sync` against the live database once a day, so edi
 - [x] Daily sync of the live database
 - [x] Keyword search alongside vector search
 - [ ] Reranking
-- [ ] Monitoring dashboard
+- [x] Monitoring dashboard
 - [x] Question limits and deployment files
 - [x] Public deployment
