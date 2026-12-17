@@ -120,8 +120,8 @@ def grade(tests: list[dict], saved: SavedReplies) -> str:
     return name
 
 
-def main() -> None:
-    tests = choose_questions()
+def run(tests: list[dict], results_file: Path) -> None:
+    """Ask, grade, save and print the results. Each test needs an id, question, group and role."""
     saved = SavedReplies()
     model = load_model()
     try:
@@ -162,15 +162,15 @@ def main() -> None:
         },
         "answers_citing_restricted_pages": sum(t["leak"] for t in tests),
     }
-    RESULTS.parent.mkdir(exist_ok=True)
-    RESULTS.write_text(json.dumps({
+    results_file.parent.mkdir(exist_ok=True)
+    results_file.write_text(json.dumps({
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "answered_by": Counter(t["model"] for t in tests), "graded_by": grader,
         "summary": summary, "tests": tests,
     }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     for name, group in summary.items():
-        if isinstance(group, dict):
+        if isinstance(group, dict) and group["questions"]:
             print(f"\n{name.upper()} ({group['questions']} questions)")
             for label, value in group.items():
                 if label != "questions":
@@ -189,7 +189,11 @@ def main() -> None:
         if "answer" in t:
             print(f"  Expected: {t['answer']}")
         print(f"  Got: {' '.join(t['reply'].split())[:300]}")
-    print(f"\nEvery answer is in {RESULTS}")
+    print(f"\nEvery answer is in {results_file}")
+
+
+def main() -> None:
+    run(choose_questions(), RESULTS)
 
 
 if __name__ == "__main__":
