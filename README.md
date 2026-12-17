@@ -1,6 +1,7 @@
 # Permission-aware RAG
 
 [![Tests](https://github.com/rmansi/permission-aware-rag/actions/workflows/tests.yml/badge.svg)](https://github.com/rmansi/permission-aware-rag/actions/workflows/tests.yml)
+[![Airflow pipeline](https://github.com/rmansi/permission-aware-rag/actions/workflows/airflow.yml/badge.svg)](https://github.com/rmansi/permission-aware-rag/actions/workflows/airflow.yml)
 
 **[Try the live demo](https://permission-aware-rag-8usb.onrender.com)** · **[Monitoring dashboard](https://permission-aware-rag-8usb.onrender.com/stats)** (the app sleeps when nobody is using it, so the first visit can take about a minute)
 
@@ -144,6 +145,18 @@ The public site allows 10 questions an hour per visitor and 100 a day in total, 
 GitHub runs `python -m ingest.sync` against the live database once a day, so edited and deleted pages reach the demo without any manual work. It needs the Neon connection string as a repository secret named `NEON_DATABASE_URL`. Afterwards it checks every stored page's access level. If a new section has no access level, the run fails and nothing from that section is stored.
 
 `ingest.publish` refuses to run if the online database was updated more recently than the local one, so old data can't bring deleted pages back.
+
+### The same update as an Airflow pipeline
+
+[`orchestration/`](orchestration/) runs the daily update as an Airflow 3 DAG, split into ten tasks so each step can be retried, skipped and watched on its own. It runs on your computer with `docker compose -f orchestration/docker-compose.yml up --build`. The live demo still uses the GitHub job above, because it is free.
+
+- **Retries only where they help.** The download retries with backoff. Bad data (a section with no access level, a mass deletion, a failed check) fails at once, before anything reaches the database.
+- **Checks between steps.** Before loading, every chunk must have the access level the rules give it today. After loading, the database must match the chunk file exactly, with no missing embeddings, and the access audit must pass.
+- **No wasted embedding.** If nothing changed, the embedding step is skipped, but the database check and the audit still run every day.
+
+A CI job runs the DAG end to end on a made-up handbook: a first load, a day with no changes, an edit, a tightened access level, a corrupted chunk file, a new section with no access level, and a mass deletion.
+
+![The seven test runs in Airflow: four succeed (one skips the embedding step) and three fail on purpose](docs/airflow-runs.png)
 
 ### Monitoring
 
