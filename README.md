@@ -85,11 +85,11 @@ Run it with `python -m evals.run_answers`. It uses your API keys.
 
 The questions above helped me tune the app, so I wrote 30 more from randomly chosen passages on pages no other test uses. I committed them before the first run and changed nothing afterwards.
 
-| Test | Result (before the reranker) |
-|---|---|
-| Correct answers, when the role can see the page | 25 of 30 |
-| Restricted answers given, when the role can't see the page | 0 of 20 |
-| Answers citing a restricted page | 0 |
+| Test | Before the reranker | With the reranker |
+|---|---|---|
+| Correct answers, when the role can see the page | 25 of 30 | 28 of 30 |
+| Restricted answers given, when the role can't see the page | 0 of 20 | 0 of 20 |
+| Answers citing a restricted page | 0 | 0 |
 
 | Search | Right page first | Exact passage found |
 |---|---|---|
@@ -98,9 +98,10 @@ The questions above helped me tune the app, so I wrote 30 more from randomly cho
 | Hybrid | 24 of 30 | 25 of 30 |
 | Hybrid + reranker (used) | 25 of 30 | 28 of 30 |
 
-- **Search is the weak point, not the AI model.** In all five misses, the passage with the answer was never sent to the model. When it was sent, the answer was correct every time, 25 of 25.
+- **Before the reranker, search was the weak point, not the AI model.** In all five misses, the passage with the answer was never sent to the model. When it was sent, the answer was correct every time, 25 of 25.
 - **Most misses were safe.** Four of the five said the answer couldn't be found. The fifth answered from the wrong page, about moving to another team instead of planning a big change.
-- **The reranker found 3 of the 5 missing passages.** With it, the passage with the answer reaches the AI model for 28 of 30 questions instead of 25. I added the reranker after this test, so it is a fair check of the reranker, but I haven't re-run the answer test with it yet.
+- **The reranker fixed 3 of the 5 misses.** With it, the passage with the answer reaches the AI model for 28 of 30 questions instead of 25, and 28 answers are correct instead of 25. I added the reranker after this test was written, and changed nothing in response to it, so this is a fair check.
+- **One of the two remaining misses is wrong, not just "not found".** Asked whether you can reply as a person who left after getting their inbox, it said yes, from a passage about getting access. The right page was in its sources, but not the paragraph that says to avoid it. Before the reranker, this question got "couldn't find this", which is the safer failure.
 - **Hybrid search's advantage was less clear here.** It put the right page first more often, but found the exact passage once less than vector search alone. With 30 questions, a gap of one is too small to mean much.
 
 Run it with `python -m evals.run_unseen`. It uses your API keys.
@@ -201,6 +202,6 @@ The [monitoring dashboard](https://permission-aware-rag-8usb.onrender.com/stats)
 ## Limits
 
 - The page lets visitors pick any role, because it is a demo. A real app must take the role from the signed-in user's account.
-- Before the reranker, about one in six unseen questions didn't get a correct answer, because the search missed the right passage. With it, search misses 2 of 30.
+- 2 of 30 unseen questions still don't get a correct answer, because search misses the passage. One of them gets a wrong answer instead of "not found".
 - The live demo uses hybrid search without the reranker. Reranking 50 passages takes about a second on a 4-core laptop, but the free server has a tenth of a CPU. `SEARCH_MODE` in `render.yaml` turns it back on.
 - Some handbook pages include shared text from other files, which isn't collected yet.
