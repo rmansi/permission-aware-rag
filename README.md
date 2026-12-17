@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/rmansi/permission-aware-rag/actions/workflows/tests.yml/badge.svg)](https://github.com/rmansi/permission-aware-rag/actions/workflows/tests.yml)
 
-**[Try the live demo](https://permission-aware-rag-8usb.onrender.com)** (it sleeps when nobody is using it, so the first visit can take about a minute)
+**[Try the live demo](https://permission-aware-rag-8usb.onrender.com)** · **[Monitoring dashboard](https://permission-aware-rag-8usb.onrender.com/stats)** (the app sleeps when nobody is using it, so the first visit can take about a minute)
 
 A question-answering assistant over 4,000+ company handbook pages that only uses the pages each person is allowed to see, and links to its sources.
 
@@ -24,7 +24,7 @@ flowchart LR
 
 - **Filtered in the database.** The role filter is part of the search query, so restricted text is never sent to the AI model, and the model can't reveal it.
 - **Two locks, not one.** Postgres row-level security checks the role again. If a query forgets its filter, the database still hides the restricted rows, and with no role set it shows nothing.
-- **A last check before the AI model.** Each source is compared with the tagging rules, not the stored level. If a page is ever stored with the wrong level, it is dropped here and counted on the stats page.
+- **A last check before the AI model.** Each source is compared with the tagging rules, not the stored level. If a page is ever stored with the wrong level, it is dropped here and counted on the [monitoring dashboard](https://permission-aware-rag-8usb.onrender.com/stats).
 - **Mistakes stop the pipeline.** A section without an access level, or a rule that matches no pages, raises an error instead of quietly exposing pages.
 - **Access changes apply first.** Re-running the load step removes deleted chunks and updates access levels before the slow embedding work. Only new or changed chunks are embedded again.
 - **Two searches combined.** Vector search matches meaning and keyword search matches exact terms like "WebEx". Their rankings are merged with Reciprocal Rank Fusion, and each one filters by role.
@@ -147,7 +147,7 @@ GitHub runs `python -m ingest.sync` against the live database once a day, so edi
 
 ### Monitoring
 
-The [live stats](https://permission-aware-rag-8usb.onrender.com/stats) page shows answer times, errors, how often the app says "not found", how often a backup model answers, restricted sources stopped, and when the handbook was last updated. Questions, answers and visitor details are never saved.
+The [monitoring dashboard](https://permission-aware-rag-8usb.onrender.com/stats) shows answer times, errors, how often the app says "not found", how often a backup model answers, restricted sources stopped, and when the handbook was last updated. Questions, answers and visitor details are never saved.
 
 ## What broke and how I fixed it
 
