@@ -1,0 +1,143 @@
+{
+  "restricted_results": 0,
+  "scores": {
+    "vector": {
+      "questions": 30,
+      "top_1": 0.6666666666666666,
+      "top_5": 0.8666666666666667,
+      "top_12": 0.9666666666666667,
+      "passage": 0.8666666666666667,
+      "mrr": 0.755530303030303
+    },
+    "keyword": {
+      "questions": 30,
+      "top_1": 0.7,
+      "top_5": 0.8,
+      "top_12": 0.8666666666666667,
+      "passage": 0.7666666666666667,
+      "mrr": 0.741984126984127
+    },
+    "hybrid": {
+      "questions": 30,
+      "top_1": 0.8,
+      "top_5": 0.8666666666666667,
+      "top_12": 0.9,
+      "passage": 0.8333333333333334,
+      "mrr": 0.8277777777777778
+    }
+  },
+  "misses": [
+    {
+      "id": "np02",
+      "mode": "keyword",
+      "question": "When measuring UX quality, what are the three stages and what is each one for?",
+      "page": "content/handbook/product/ux/ux-quality-metrics-framework.md",
+      "page_position": 1
+    },
+    {
+      "id": "np08",
+      "mode": "keyword",
+      "question": "Which software runs our partner portal?",
+      "page": "content/handbook/marketing/marketing-operations/impartner/index.md",
+      "page_position": null
+    },
+    {
+      "id": "np08",
+      "mode": "hybrid",
+      "question": "Which software runs our partner portal?",
+      "page": "content/handbook/marketing/marketing-operations/impartner/index.md",
+      "page_position": null
+    },
+    {
+      "id": "ne02",
+      "mode": "keyword",
+      "question": "How do I ask for a light agent account on Zendesk Global?",
+      "page": "content/handbook/eta/css/zendesk/users/provisioning.md",
+      "page_position": 1
+    },
+    {
+      "id": "ne04",
+      "mode": "vector",
+      "question": "Who has to approve before the people team brings in outside lawyers?",
+      "page": "content/handbook/people-group/_index.md",
+      "page_position": 6
+    },
+    {
+      "id": "ne04",
+      "mode": "hybrid",
+      "question": "Who has to approve before the people team brings in outside lawyers?",
+      "page": "content/handbook/people-group/_index.md",
+      "page_position": 12
+    },
+    {
+      "id": "ne06",
+      "mode": "vector",
+      "question": "I was given access to the inbox of someone who left. Can I reply to emails as them?",
+      "page": "content/handbook/security/corporate/automation/google-workspace/deprovisioning/_index.md",
+      "page_position": null
+    },
+    {
+      "id": "ne06",
+      "mode": "keyword",
+      "question": "I was given access to the inbox of someone who left. Can I reply to emails as them?",
+      "page": "content/handbook/security/corporate/automation/google-workspace/deprovisioning/_index.md",
+      "page_position": null
+    },
+    {
+      "id": "ne06",
+      "mode": "hybrid",
+      "question": "I was given access to the inbox of someone who left. Can I reply to emails as them?",
+      "page": "content/handbook/security/corporate/automation/google-workspace/deprovisioning/_index.md",
+      "page_position": null
+    },
+    {
+      "id": "ne09",
+      "mode": "vector",
+      "question": "When should a CSM issue be broken into smaller ones?",
+      "page": "content/handbook/customer-experience/csm/csm-okrs.md",
+      "page_position": 1
+    },
+    {
+      "id": "ne09",
+      "mode": "keyword",
+      "question": "When should a CSM issue be broken into smaller ones?",
+      "page": "content/handbook/customer-experience/csm/csm-okrs.md",
+      "page_position": 1
+    },
+    {
+      "id": "ne09",
+      "mode": "hybrid",
+      "question": "When should a CSM issue be broken into smaller ones?",
+      "page": "content/handbook/customer-experience/csm/csm-okrs.md",
+      "page_position": 1
+    },
+    {
+      "id": "nm03",
+      "mode": "keyword",
+      "question": "What do I tell someone who isn't getting a raise because they're already paid above range?",
+      "page": "content/handbook/leadership/compensation-review-conversations.md",
+      "page_position": null
+    },
+    {
+      "id": "nm04",
+      "mode": "vector",
+      "question": "What should I put together before starting a big change on my team?",
+      "page": "content/handbook/people-group/organizational-change-management.md",
+      "page_position": 11
+    },
+    {
+      "id": "nm04",
+      "mode": "keyword",
+      "question": "What should I put together before starting a big change on my team?",
+      "page": "content/handbook/people-group/organizational-change-management.md",
+      "page_position": null
+    },
+    {
+      "id": "nm04",
+      "mode": "hybrid",
+      "question": "What should I put together before starting a big change on my team?",
+      "page": "content/handbook/people-group/organizational-change-management.md",
+      "page_position": null
+    }
+  ]
+}

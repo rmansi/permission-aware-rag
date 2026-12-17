@@ -6,6 +6,8 @@
 
 A question-answering assistant over 4,000+ company handbook pages that only uses the pages each person is allowed to see, and links to its sources.
 
+![The same question asked by two roles: the public gets "couldn't find this", a manager gets the date and a link to the source](docs/same-question-two-roles.gif)
+
 Ask "How does talent assessment work?" as a member of the public and you get a two-sentence overview from a public page. Ask as a manager and you get the full process, including ratings and approvals, from manager-only pages.
 
 > **About the data:** the documents are the [GitLab handbook](https://handbook.gitlab.com), which is fully public. I assigned the access levels (public, employee, manager) myself to simulate a private company wiki.
@@ -65,9 +67,31 @@ Run it with `python -m evals.run_search`. It needs no API key.
 | Made-up answers, when the handbook has no answer | 0 of 10 |
 | Answers citing a restricted page | 0 |
 
-Of the other two, one said it couldn't find the page. The other was wrong: asked whether shared accounts are allowed, it found the page on requesting one but missed the security rule against them. I corrected one reference answer after checking it against the handbook, because it left out half of what the page says. An earlier run of this test also exposed a search problem that I then fixed, so these questions are not a fully independent check.
+Of the other two, one said it couldn't find the page. The other was wrong: asked whether shared accounts are allowed, it found the page on requesting one but missed the security rule against them. I corrected one reference answer after checking it against the handbook, because it left out half of what the page says. An earlier run of this test also exposed a search problem that I then fixed, so these questions are not a fully independent check. The next test is.
 
 Run it with `python -m evals.run_answers`. It uses your API keys.
+
+### Questions it had never seen
+
+The questions above helped me tune the app, so I wrote 30 more from randomly chosen passages on pages no other test uses. I committed them before the first run and changed nothing afterwards.
+
+| Test | Result |
+|---|---|
+| Correct answers, when the role can see the page | 25 of 30 |
+| Restricted answers given, when the role can't see the page | 0 of 20 |
+| Answers citing a restricted page | 0 |
+
+| Search | Right page first | Exact passage found |
+|---|---|---|
+| Vector only | 20 of 30 | 26 of 30 |
+| Keyword only | 21 of 30 | 23 of 30 |
+| Hybrid (used) | 24 of 30 | 25 of 30 |
+
+- **Search is the weak point, not the AI model.** In all five misses, the passage with the answer was never sent to the model. When it was sent, the answer was correct every time, 25 of 25.
+- **Most misses were safe.** Four of the five said the answer couldn't be found. The fifth answered from the wrong page, about moving to another team instead of planning a big change.
+- **Hybrid search's advantage was less clear here.** It put the right page first more often, but found the exact passage once less than vector search alone. With 30 questions, a gap of one is too small to mean much.
+
+Run it with `python -m evals.run_unseen`. It uses your API keys.
 
 ### On every push
 
@@ -135,6 +159,7 @@ The [live stats](https://permission-aware-rag-8usb.onrender.com/stats) page show
 ## Limits
 
 - The page lets visitors pick any role, because it is a demo. A real app must take the role from the signed-in user's account.
+- About one in six unseen questions didn't get a correct answer, because the search missed the right passage.
 - Some handbook pages include shared text from other files, which isn't collected yet.
 
 ## Next
@@ -144,7 +169,8 @@ The [live stats](https://permission-aware-rag-8usb.onrender.com/stats) page show
 - [x] Tests run on every push
 - [x] Daily sync of the live database
 - [x] Keyword search alongside vector search
-- [ ] Reranking
+- [x] Test on unseen questions
+- [ ] Reranking, to help the search find the right passage more often
 - [x] Monitoring dashboard
 - [x] Question limits and deployment files
 - [x] Public deployment
