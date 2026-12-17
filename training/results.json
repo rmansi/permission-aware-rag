@@ -1,0 +1,36 @@
+{
+  "tuned": {
+    "hybrid": {
+      "questions": 300,
+      "right_page_first": 227,
+      "passage_found": 272
+    },
+    "off-the-shelf reranker": {
+      "questions": 300,
+      "right_page_first": 249,
+      "passage_found": 280
+    },
+    "fine-tuned reranker": {
+      "questions": 300,
+      "right_page_first": 253,
+      "passage_found": 282
+    }
+  },
+  "unseen": {
+    "hybrid": {
+      "questions": 30,
+      "right_page_first": 24,
+      "passage_found": 25
+    },
+    "off-the-shelf reranker": {
+      "questions": 30,
+      "right_page_first": 25,
+      "passage_found": 29
+    },
+    "fine-tuned reranker": {
+      "questions": 30,
+      "right_page_first": 24,
+      "passage_found": 28
+    }
+  }
+}

@@ -23,7 +23,15 @@
       "top_5": 0.8666666666666667,
       "top_12": 0.9,
       "passage": 0.8333333333333334,
-      "mrr": 0.8277777777777778
+      "mrr": 0.8277777777777777
+    },
+    "rerank": {
+      "questions": 30,
+      "top_1": 0.8333333333333334,
+      "top_5": 0.9333333333333333,
+      "top_12": 0.9666666666666667,
+      "passage": 0.9333333333333333,
+      "mrr": 0.875
     }
   },
   "misses": [
@@ -70,6 +78,13 @@
       "page_position": 12
     },
     {
+      "id": "ne04",
+      "mode": "rerank",
+      "question": "Who has to approve before the people team brings in outside lawyers?",
+      "page": "content/handbook/people-group/_index.md",
+      "page_position": null
+    },
+    {
       "id": "ne06",
       "mode": "vector",
       "question": "I was given access to the inbox of someone who left. Can I reply to emails as them?",
@@ -89,6 +104,13 @@
       "question": "I was given access to the inbox of someone who left. Can I reply to emails as them?",
       "page": "content/handbook/security/corporate/automation/google-workspace/deprovisioning/_index.md",
       "page_position": null
+    },
+    {
+      "id": "ne06",
+      "mode": "rerank",
+      "question": "I was given access to the inbox of someone who left. Can I reply to emails as them?",
+      "page": "content/handbook/security/corporate/automation/google-workspace/deprovisioning/_index.md",
+      "page_position": 6
     },
     {
       "id": "ne09",

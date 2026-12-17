@@ -19,6 +19,10 @@ services:
         value: /opt/render/project/src/.models
       - key: LIMIT_QUESTIONS
         value: "on"
+      # A tenth of a CPU is too little to rerank 50 passages quickly, so the free
+      # server uses hybrid search. See "Reranking" in the README.
+      - key: SEARCH_MODE
+        value: hybrid
       - key: DATABASE_URL
         sync: false
       - key: LLM_API_KEY
