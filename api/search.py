@@ -5,14 +5,22 @@ Or for a single role:       python -m api.search "your question" --role manager
 Two searches are combined:
 - vector search finds text with a similar meaning, even in different words
 - keyword search finds exact terms, such as "WebEx" or "500 error"
+Then a reranker reads the question and each of the top passages together, and puts
+them in a new order.
 """
 import argparse
+import os
+from functools import cache
+
+from fastembed.rerank.cross_encoder import TextCrossEncoder
 
 from api.spelling import fix_spelling
 from common import LEVELS, allowed_levels, connect, load_model, reading_as
 
-MODES = ["vector", "keyword", "hybrid"]
-DEFAULT_MODE = "hybrid"
+MODES = ["vector", "keyword", "hybrid", "rerank"]
+# The free server has a tenth of a CPU, too little to rerank quickly, so it sets
+# SEARCH_MODE=hybrid in render.yaml. Everywhere else the reranker is on.
+DEFAULT_MODE = os.getenv("SEARCH_MODE", "rerank")
 
 COLUMNS = ["chunk_id", "path", "title", "heading", "url", "access_level", "text"]
 CANDIDATES = 50  # how many chunks each search puts forward when combining
@@ -20,6 +28,8 @@ CANDIDATES = 50  # how many chunks each search puts forward when combining
 # a page ranked 1st in one. A lower value keeps the best of each search near the top.
 RRF_K = 10
 SOURCES_PER_ANSWER = 12  # how many chunks the AI model gets to read
+RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
+RERANK_DEPTH = 50  # how many hybrid results the reranker reorders
 
 # In both queries the access filter is part of the query itself, so restricted
 # text never leaves the database. Postgres also checks it again (see reading_as). There is no vector index on purpose: checking
@@ -71,6 +81,21 @@ def combine(rankings: list[list[dict]]) -> list[dict]:
     return [chunks[key] for key in sorted(scores, key=scores.get, reverse=True)]
 
 
+@cache
+def load_reranker() -> TextCrossEncoder:
+    return TextCrossEncoder(RERANK_MODEL)
+
+
+def rerank(question: str, chunks: list[dict]) -> list[dict]:
+    """A cross-encoder reads the question and each passage together, which is slower
+    than comparing embeddings but better at telling which passage actually answers.
+    It only reorders chunks the role was already allowed to see, so it can't add any."""
+    top, rest = chunks[:RERANK_DEPTH], chunks[RERANK_DEPTH:]
+    scores = list(load_reranker().rerank(question, [f"{c['title']} > {c['heading']}\n{c['text']}" for c in top]))
+    order = sorted(range(len(top)), key=lambda i: scores[i], reverse=True)
+    return [top[i] for i in order] + rest
+
+
 def search(conn, model, question: str, role: str, limit: int = 5, mode: str = DEFAULT_MODE,
            spelling: bool = True) -> list[dict]:
     if mode not in MODES:
@@ -78,7 +103,7 @@ def search(conn, model, question: str, role: str, limit: int = 5, mode: str = DE
     if spelling:
         question = fix_spelling(conn, question, role)
     values = {"levels": allowed_levels(role), "question": question,
-              "limit": CANDIDATES if mode == "hybrid" else limit}
+              "limit": CANDIDATES if mode in ("hybrid", "rerank") else limit}
 
     def run(query: str) -> list[dict]:
         return [dict(zip(COLUMNS, row)) for row in conn.execute(query, values).fetchall()]
@@ -91,7 +116,10 @@ def search(conn, model, question: str, role: str, limit: int = 5, mode: str = DE
             rankings.append(run(VECTOR_QUERY))
         if mode != "vector":
             rankings.append(run(KEYWORD_QUERY))
-    return combine(rankings)[:limit]
+    found = combine(rankings)
+    if mode == "rerank":
+        found = rerank(question, found)
+    return found[:limit]
 
 
 def main() -> None:

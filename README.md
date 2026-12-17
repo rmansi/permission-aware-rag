@@ -20,7 +20,7 @@ flowchart LR
     H[Handbook pages] --> T[Tag with access level] --> C[Split into chunks] --> E[Embed] --> DB[(Postgres + pgvector)]
     Q[Question + role] --> S[Search allowed chunks only]
     DB --> S
-    S --> L[AI model writes answer] --> A[Answer with sources]
+    S --> R[Rerank the top 50] --> L[AI model writes answer] --> A[Answer with sources]
 ```
 
 - **Filtered in the database.** The role filter is part of the search query, so restricted text is never sent to the AI model, and the model can't reveal it.
@@ -30,6 +30,7 @@ flowchart LR
 - **Access changes apply first.** Re-running the load step removes deleted chunks and updates access levels before the slow embedding work. Only new or changed chunks are embedded again.
 - **Two searches combined.** Vector search matches meaning and keyword search matches exact terms like "WebEx". Their rankings are merged with Reciprocal Rank Fusion, and each one filters by role.
 - **Typos are fixed first.** A rare word that closely matches a much more common handbook word is corrected before searching, and the page shows what was searched for.
+- **Reranked.** A small cross-encoder model reads the question together with each of the top 50 passages and puts them in a new order. It is slower than comparing embeddings but better at telling which passage actually answers. It only reorders passages the role could already see, and the access tests check that for it too.
 - **Exact search.** Every allowed chunk is compared, with no approximate index. At 44,000 chunks this is quick enough, and it avoids the missed results an index can cause when combined with a filter.
 - **Checked citations.** Citations to sources that don't exist are removed from the answer.
 
@@ -39,27 +40,35 @@ flowchart LR
 
 150 questions written from handbook pages, 50 per access level, each asked as all three roles.
 
-**Restricted results returned: 0 in 1,650 searches.** The test works out each page's level from the tagging rules instead of trusting the database. It also tries to read everything as each role with no filter, to test the database lock alone. I checked it by breaking things on purpose: with the search filters removed, the database lock still blocked every restricted page. With both locks off, restricted pages came through and the test failed.
+**Restricted results returned: 0 in 2,100 searches.** The test works out each page's level from the tagging rules instead of trusting the database. It also tries to read everything as each role with no filter, to test the database lock alone. I checked it by breaking things on purpose: with the search filters removed, the database lock still blocked every restricted page. With both locks off, restricted pages came through and the test failed.
 
 How often the exact passage that answers the question was among the 12 sent to the AI model:
 
-| Role | Vector only | Keyword only | Hybrid (used) |
-|---|---|---|---|
-| Public | 86% | 84% | 90% |
-| Employee | 80% | 84% | 91% |
-| Manager | 81% | 81% | 91% |
+| Role | Vector only | Keyword only | Hybrid | Hybrid + reranker (used) |
+|---|---|---|---|---|
+| Public | 86% | 84% | 90% | 94% |
+| Employee | 80% | 84% | 91% | 93% |
+| Manager | 81% | 81% | 91% | 93% |
 
-Hybrid search gets the right passage to the model more often. It doesn't put the right page first much more often: 76% for managers, the same as vector search alone.
+How often the right page came first:
 
-With a typo added to the longest word of each question, spelling correction raised how often the right page came first from 62% to 77%, and how often the passage was found from 83% to 89%.
+| Role | Vector only | Keyword only | Hybrid | Hybrid + reranker (used) |
+|---|---|---|---|---|
+| Public | 74% | 70% | 76% | 88% |
+| Employee | 73% | 67% | 75% | 80% |
+| Manager | 76% | 66% | 76% | 82% |
 
-The search settings were tuned on these same questions, so the hybrid and keyword scores may be slightly high. Only one passage counts as correct per question, even when others also answer it.
+Hybrid search gets the right passage to the model more often, but it barely changes which page comes first. The reranker fixes that: the right page comes first 82% of the time for managers instead of 76%.
+
+With a typo added to the longest word of each question, spelling correction raised how often the right page came first from 77% to 82%, and how often the passage was found from 89% to 93%.
+
+The search settings were tuned on these same questions, so the scores after vector and keyword search may be slightly high. I also picked how many passages to rerank (50) on these questions. Only one passage counts as correct per question, even when others also answer it.
 
 Run it with `python -m evals.run_search`. It needs no API key.
 
 ### Answers
 
-55 questions through the full app, with an AI model writing the answers and a model from a different company grading them.
+55 questions through the full app, with an AI model writing the answers and a model from a different company grading them. These results are from before the reranker was added.
 
 | Test | Result |
 |---|---|
@@ -76,7 +85,7 @@ Run it with `python -m evals.run_answers`. It uses your API keys.
 
 The questions above helped me tune the app, so I wrote 30 more from randomly chosen passages on pages no other test uses. I committed them before the first run and changed nothing afterwards.
 
-| Test | Result |
+| Test | Result (before the reranker) |
 |---|---|
 | Correct answers, when the role can see the page | 25 of 30 |
 | Restricted answers given, when the role can't see the page | 0 of 20 |
@@ -86,13 +95,33 @@ The questions above helped me tune the app, so I wrote 30 more from randomly cho
 |---|---|---|
 | Vector only | 20 of 30 | 26 of 30 |
 | Keyword only | 21 of 30 | 23 of 30 |
-| Hybrid (used) | 24 of 30 | 25 of 30 |
+| Hybrid | 24 of 30 | 25 of 30 |
+| Hybrid + reranker (used) | 25 of 30 | 28 of 30 |
 
 - **Search is the weak point, not the AI model.** In all five misses, the passage with the answer was never sent to the model. When it was sent, the answer was correct every time, 25 of 25.
 - **Most misses were safe.** Four of the five said the answer couldn't be found. The fifth answered from the wrong page, about moving to another team instead of planning a big change.
+- **The reranker found 3 of the 5 missing passages.** With it, the passage with the answer reaches the AI model for 28 of 30 questions instead of 25. I added the reranker after this test, so it is a fair check of the reranker, but I haven't re-run the answer test with it yet.
 - **Hybrid search's advantage was less clear here.** It put the right page first more often, but found the exact passage once less than vector search alone. With 30 questions, a gap of one is too small to mean much.
 
 Run it with `python -m evals.run_unseen`. It uses your API keys.
+
+### Fine-tuning the reranker
+
+The reranker was trained on web searches, not on a company handbook, so I tried fine-tuning it on handbook text. The code is in [training/](training/):
+
+1. A model that writes search questions from a passage (doc2query) wrote one question each for 3,000 passages. Pages used by any test were skipped.
+2. For each question, hybrid search found passages from other pages that ranked highly. These are the wrong answers that look right.
+3. The reranker trained for one pass on 14,000 pairs on a laptop CPU, with 200 questions held back. On those, its average rank score (MRR) went from 0.545 to 0.557.
+
+| Search | Right page first (300 searches) | Passage found (300) | Right page first (unseen, 30) | Passage found (unseen, 30) |
+|---|---|---|---|---|
+| Hybrid | 227 | 272 | 24 | 25 |
+| Off-the-shelf reranker | 249 | 280 | 25 | 29 |
+| Fine-tuned reranker | 253 | 282 | 24 | 28 |
+
+**Fine-tuning didn't help enough to keep.** It was slightly better on the tuned questions and slightly worse on the unseen ones. Both gaps are too small to mean anything. The off-the-shelf model is smaller to ship and needs no training, so the app uses that one. Most of the gain comes from reranking at all. My guess is that the written questions were too short and simple ("what is a gitlab theme") to teach the model much that MS MARCO hadn't already. Questions written by a stronger model would be the next thing to try.
+
+Run it with `pip install -r training/requirements.txt`, then `python -m training.make_questions`, `training.find_negatives`, `training.train_reranker` and `training.compare_rerankers`, in that order.
 
 ### On every push
 
@@ -172,5 +201,6 @@ The [monitoring dashboard](https://permission-aware-rag-8usb.onrender.com/stats)
 ## Limits
 
 - The page lets visitors pick any role, because it is a demo. A real app must take the role from the signed-in user's account.
-- About one in six unseen questions didn't get a correct answer, because the search missed the right passage.
+- Before the reranker, about one in six unseen questions didn't get a correct answer, because the search missed the right passage. With it, search misses 2 of 30.
+- The live demo uses hybrid search without the reranker. Reranking 50 passages takes about a second on a 4-core laptop, but the free server has a tenth of a CPU. `SEARCH_MODE` in `render.yaml` turns it back on.
 - Some handbook pages include shared text from other files, which isn't collected yet.

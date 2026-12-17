@@ -1,0 +1,5 @@
+# Only for the reranker experiment in this folder. The app doesn't need these.
+sentence-transformers>=5.0
+transformers>=4.50
+sentencepiece>=0.2
+torch>=2.5
