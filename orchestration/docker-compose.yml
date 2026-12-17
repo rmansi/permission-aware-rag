@@ -1,0 +1,44 @@
+# Airflow and a pgvector database on your own computer.
+#   docker compose -f orchestration/docker-compose.yml up --build
+# Then open http://localhost:8080 and turn on the handbook_sync DAG.
+# The first run downloads the whole handbook and embeds it (about an hour on a laptop).
+
+services:
+  rag-db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_PASSWORD: dev
+    ports: ["5433:5432"]  # 5433 so it doesn't clash with the ragdb container from the main README
+    volumes:
+      - rag-db:/var/lib/postgresql/data
+      - ./init-airflow-db.sql:/docker-entrypoint-initdb.d/init-airflow-db.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      retries: 10
+
+  airflow:
+    build:
+      context: ..
+      dockerfile: orchestration/Dockerfile
+    command: standalone
+    depends_on:
+      rag-db:
+        condition: service_healthy
+    ports: ["8080:8080"]
+    environment:
+      # Airflow keeps its own records in a separate database on the same server.
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:dev@rag-db:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/project/orchestration/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"  # local only: no login page
+      # Where the pipeline runs and what it writes to.
+      RAG_PROJECT_DIR: /opt/project
+      DATABASE_URL: postgresql://postgres:dev@rag-db:5432/postgres
+      FASTEMBED_CACHE_PATH: /opt/project/.models
+    volumes:
+      - ..:/opt/project
+
+volumes:
+  rag-db:
